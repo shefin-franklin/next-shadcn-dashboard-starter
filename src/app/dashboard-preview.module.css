@@ -1,9 +1,38 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+/* One continuous halo behind the moving frame, including its faded lower edge. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: -42% -12px -14%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 49% 32% at 50% 32%,
+      color-mix(in srgb, var(--primary) 19%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 50% 24% at 50% 76%,
+      color-mix(in srgb, var(--primary) 14%, transparent),
+      transparent
+    );
+}
 .frame {
   border: 1px solid var(--border);
   border-radius: min(16px, calc(var(--radius) * 2));
   overflow: hidden;
   background: var(--sidebar);
-  mask-image: linear-gradient(black 68%, transparent 100%);
+  mask-image: linear-gradient(
+    black 60%,
+    rgb(0 0 0 / 93%) 69%,
+    rgb(0 0 0 / 50%) 82%,
+    rgb(0 0 0 / 8%) 95%,
+    transparent
+  );
   height: 640px;
 }
 .browser {
@@ -172,6 +201,27 @@
     .window {
       zoom: clamp(0.28, calc(100cqw / 1070px), 0.78);
     }
+  }
+}
+@keyframes enterFrame {
+  from {
+    transform: translateY(22px) scale(0.93);
+  }
+}
+@keyframes fadeFrame {
+  from {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .frame {
+    transform-origin: top center;
+    animation:
+      enterFrame 900ms cubic-bezier(0.25, 0.6, 0.3, 1) backwards,
+      fadeFrame 560ms cubic-bezier(0.25, 0.45, 0.35, 1) backwards;
+  }
+  .stage[data-entered='false']:not(:focus-within) .frame {
+    animation-play-state: paused;
   }
 }
 @keyframes revealCharts {

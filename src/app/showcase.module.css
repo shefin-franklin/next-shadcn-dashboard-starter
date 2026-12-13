@@ -125,17 +125,6 @@
 .showcase .hero {
   padding: 7rem 0 4rem;
 }
-.showcase .hero:after {
-  content: '';
-  position: absolute;
-  inset: 40% 0 0;
-  background: radial-gradient(
-    ellipse 55% 65% at 50% 105%,
-    color-mix(in srgb, var(--primary) 13%, transparent),
-    transparent
-  );
-  z-index: -2;
-}
 .showcase h1,
 .showcase h2 {
   letter-spacing: -0.025em;
