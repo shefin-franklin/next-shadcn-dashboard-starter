@@ -123,13 +123,7 @@ export default function Page() {
       <main>
         <div className={[styles.hero, styles.wrap].join(' ')}>
           <Art />
-          <h1>
-            The Next.js admin
-            <br />
-            dashboard starter where
-            <br />
-            every feature actually works
-          </h1>
+          <h1>The Next.js admin dashboard starter where every feature actually works</h1>
           <p>
             Free and MIT licensed. Built on Next.js 16, shadcn/ui with Base UI, Tailwind CSS v4, and
             TypeScript, with searchable tables, validated forms, and email sign-in backed by Express
@@ -156,11 +150,7 @@ export default function Page() {
         <section id='features'>
           <div className={styles.wrap}>
             <small>src/features</small>
-            <h2>
-              Everything a real admin
-              <br />
-              app needs, already wired
-            </h2>
+            <h2>Everything a real admin app needs, already wired</h2>
             <p>
               Each feature includes the components and data flow you need to build it into your own
               app.
@@ -196,11 +186,7 @@ export default function Page() {
         </section>
         <section id='why'>
           <div className={styles.wrap}>
-            <h2>
-              Most dashboard templates
-              <br />
-              are static screens
-            </h2>
+            <h2>Most dashboard templates are static screens</h2>
             <p>Here you can start with your own records from day one.</p>
             <div className={[styles.grid3, styles.list].join(' ')}>
               {reasons.map(([title, copy], i) => (

@@ -23,11 +23,13 @@ import {
 import { repo } from './repository';
 export function Brand() {
   return (
-    <Link className={styles.brand} href='/'>
+    <Link className={styles.brand} href='/' aria-label='Shadcn Dashboard home'>
       <b>
         <IconCommand size={20} />
       </b>
-      Shadcn Dashboard <small>by Kiranism</small>
+      <span>
+        Shadcn Dashboard <small>by Kiranism</small>
+      </span>
     </Link>
   );
 }

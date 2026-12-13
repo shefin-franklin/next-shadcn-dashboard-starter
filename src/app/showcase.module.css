@@ -9,7 +9,9 @@
   color: var(--ink);
   min-height: 100dvh;
   font-family: var(--font-inter), Arial, sans-serif;
-  letter-spacing: -0.018em;
+  /* Match the reference text metrics while preserving the responsive rem scale. */
+  font-size-adjust: 0.52;
+  letter-spacing: normal;
   color-scheme: dark;
 }
 .showcase[data-palette='mint'] {
@@ -25,14 +27,14 @@
   --sub: #b5aaca;
 }
 .showcase .wrap {
-  width: min(1120px, 91%);
+  width: min(70rem, 100% - 2rem);
   margin: auto;
 }
 .showcase header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid transparent;
 }
@@ -41,7 +43,7 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  font-size: 13.5px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .showcase header .wrap,
@@ -51,8 +53,8 @@
 }
 .showcase .brand {
   gap: 8px;
-  font-size: 15.5px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
 }
 .showcase .brand b,
 .showcase .solid {
@@ -74,7 +76,7 @@
   color: var(--sub);
 }
 .showcase nav {
-  gap: 30px;
+  gap: 2rem;
 }
 .showcase a:hover,
 .showcase button:hover {
@@ -112,7 +114,7 @@
   text-align: center;
 }
 .showcase .hero {
-  padding: clamp(96px, 9vw, 114px) 0 64px;
+  padding: 7rem 0 4rem;
 }
 .showcase .hero:after,
 .showcase .auth-shell:after {
@@ -128,21 +130,27 @@
 }
 .showcase h1,
 .showcase h2 {
-  font-size: clamp(2rem, 4.8vw, 3.5rem);
-  line-height: 1.075;
-  letter-spacing: -0.045em;
-  font-weight: 650;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.showcase .hero h1 {
+  font-size-adjust: 0.527;
+  max-width: 48rem;
+  margin-inline: auto;
+  font-size: 3.75rem;
+  line-height: 1.06;
 }
 .showcase .hero p {
   max-width: 42rem;
   margin: 24px auto 0;
-  font-size: 17px;
-  line-height: 1.72;
+  font-size: 1.125rem;
+  line-height: 1.625;
   text-wrap: pretty;
 }
 .showcase .orbit {
   position: absolute;
-  inset: 0;
+  inset: 0 -1rem;
   z-index: -1;
   pointer-events: none;
 }
@@ -159,42 +167,42 @@
   transform: rotate(-7deg);
 }
 .showcase .orbit i:nth-child(1) {
-  left: 15.6%;
-  top: 4%;
+  left: 17%;
+  top: 3%;
   color: #47d7ef;
 }
 .showcase .orbit i:nth-child(2) {
-  right: 16.4%;
-  top: 4%;
+  right: 17%;
+  top: 3%;
 }
 .showcase .orbit i:nth-child(3) {
-  left: 0;
-  top: 31%;
+  left: 2%;
+  top: 30%;
   color: white;
 }
 .showcase .orbit i:nth-child(4) {
-  right: 1.4%;
-  top: 31%;
+  right: 2%;
+  top: 30%;
   color: #4594e9;
 }
 .showcase .orbit i:nth-child(5) {
-  left: 7.2%;
-  top: 63%;
+  left: 9%;
+  top: 62%;
   color: #38bef8;
 }
 .showcase .orbit i:nth-child(6) {
-  right: 8.5%;
-  top: 63%;
+  right: 9%;
+  top: 62%;
   color: #77c492;
 }
 .showcase .orbit i:nth-child(7) {
-  left: 19.8%;
-  bottom: 8%;
+  left: 21%;
+  top: 80%;
   color: #3888dd;
 }
 .showcase .orbit i:nth-child(8) {
-  right: 20.5%;
-  bottom: 8%;
+  right: 21%;
+  top: 80%;
 }
 .showcase .preview {
   border-radius: 16px;
@@ -221,14 +229,19 @@
   padding: 80px 0;
   text-align: center;
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: 60px;
+  scroll-margin-top: 5rem;
 }
 .showcase h2 {
-  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
-  margin: 16px auto;
-  line-height: 1.11;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-size: 2.25rem;
+  margin: 12px auto 16px;
+  line-height: 40px;
+  max-width: 42rem;
+}
+.showcase section small,
+.showcase .terminal,
+.showcase .tags,
+.showcase .preview code {
+  font-family: var(--font-jetbrains-mono), monospace;
 }
 .showcase p {
   line-height: 1.65;
@@ -248,13 +261,13 @@
 .showcase h3,
 .showcase summary {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 8px;
 }
 .showcase article svg,
 .showcase .list small {
   display: block;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .showcase .list h3 {
   font-size: 0.875rem;
@@ -266,12 +279,12 @@
   font-size: 0.75rem;
 }
 .showcase .list {
-  gap: 28px 38px;
+  gap: 24px 32px;
 }
 .showcase .quick {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 38px;
+  gap: 40px;
   text-align: left;
   align-items: center;
 }
@@ -295,7 +308,7 @@
   font-size: 12px;
 }
 .showcase details {
-  width: min(740px, 90%);
+  width: min(736px, 100%);
   margin: auto;
   border-bottom: 1px solid var(--line);
   text-align: left;
@@ -359,7 +372,7 @@
 .showcase footer {
   min-height: 110px;
 }
-@media (max-width: 950px) {
+@media (max-width: 1023px) {
   .showcase header nav,
   .showcase .orbit {
     display: none;
@@ -371,22 +384,92 @@
     top: auto;
     bottom: 14px;
   }
-  .showcase .hero {
-    padding: 75px 0;
+  .showcase .brand small {
+    display: none;
   }
-  .showcase h1 {
-    font-size: 5.9vw;
-  }
-}
-@media (max-width: 680px) {
-  .showcase .grid3,
   .showcase .quick {
     grid-template-columns: 1fr;
   }
+  .showcase .hero {
+    padding: 4rem 0;
+  }
+  .showcase .hero .orbit {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    position: static;
+    margin-bottom: 40px;
+  }
+  .showcase .hero .orbit i {
+    position: static;
+    width: 56px;
+    height: 56px;
+  }
+  .showcase .hero .orbit svg {
+    width: 28px;
+    height: 28px;
+  }
+  .showcase .hero .orbit i:nth-child(3) {
+    order: -1;
+  }
+  .showcase .hero .orbit i:nth-child(n + 7) {
+    display: none;
+  }
+  .showcase .hero .orbit i:nth-child(5),
+  .showcase .hero .orbit i:nth-child(6) {
+    position: absolute;
+    top: auto;
+    bottom: 56px;
+  }
+  .showcase .hero .orbit i:nth-child(5) {
+    left: 0;
+  }
+  .showcase .hero .orbit i:nth-child(6) {
+    right: 0;
+  }
+}
+@media (max-width: 767px) {
+  .showcase .hero {
+    padding: 40px 0 56px;
+  }
+  .showcase .hero h1 {
+    font-size: 2.25rem;
+  }
+  .showcase h2 {
+    font-size: 1.875rem;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 639px) {
+  .showcase .grid3 {
+    grid-template-columns: 1fr;
+  }
+  .showcase header .brand span,
   .showcase header .outline-btn,
-  .showcase .brand small,
+  .showcase header .brand small,
   .showcase header .solid svg {
     display: none;
+  }
+  .showcase .hero .orbit {
+    gap: 12px;
+  }
+  .showcase .hero .orbit i:nth-child(5),
+  .showcase .hero .orbit i:nth-child(6) {
+    bottom: 72px;
+  }
+  .showcase .actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  .showcase:not(:has(.auth-shell)) header .wrap {
+    padding-right: 48px;
+  }
+  .showcase:not(:has(.auth-shell)) .palette {
+    z-index: 11;
+    bottom: auto;
+    top: 13px;
+    right: 16px;
+    padding: 6px;
   }
   .showcase .links {
     gap: 9px;
@@ -396,14 +479,8 @@
     font-size: 13px;
     gap: 5px;
   }
-  .showcase .hero p {
-    font-size: 15px;
-  }
-  .showcase .hero h1 {
-    font-size: 6.5vw;
-  }
   .showcase section {
-    padding: 50px 5%;
+    padding-inline: 16px;
   }
   .showcase section .wrap {
     width: 100%;
@@ -447,12 +524,11 @@
   margin: 0 auto 22px;
 }
 .credentials h1 {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 20px;
 }
 .showcase .credentials h1 {
-  font-size: clamp(26px, 4vw, 36px);
-  letter-spacing: -0.035em;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
   line-height: 1.11;
   text-align: center;
 }
@@ -524,7 +600,7 @@
 }
 .credentials .switch a {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .credentials [role] {
   margin-top: 15px;
@@ -541,17 +617,16 @@
 .showcase .brand small {
   font-size: 14px;
 }
-.showcase .hero h1 {
-  letter-spacing: -0.025em;
-  font-weight: 610;
-  line-height: 1.125;
-}
-@media (min-width: 951px) and (max-width: 1100px) {
-  .showcase .orbit i {
-    scale: 0.75;
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
   }
 }
-
 @keyframes arrive {
   from {
     opacity: 0;
@@ -576,18 +651,17 @@
 @keyframes unfold {
   from {
     opacity: 0;
-    transform: perspective(1400px) rotateX(6deg) scale(0.97);
+    transform: translateY(48px) perspective(2200px) scale(0.95) rotateX(18deg);
   }
   to {
     opacity: 1;
-    transform: perspective(1400px) rotateX(0) scale(1);
+    transform: translateY(0) perspective(2200px) scale(1) rotateX(0);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .showcase .hero h1,
   .showcase .hero p,
   .showcase .hero .actions,
-  .showcase .orbit,
   .showcase .credentials {
     animation: arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
@@ -597,25 +671,25 @@
   .showcase .hero .actions {
     animation-delay: 190ms;
   }
-  .showcase .orbit {
-    animation-delay: 240ms;
-  }
+
   .showcase .preview {
     transform-origin: center top;
     animation: unfold 850ms 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .showcase .orbit i {
-    animation: drift 5.5s ease-in-out infinite;
+    --phase: -1.3s;
+    animation:
+      appear 500ms 200ms ease-out backwards,
+      drift 6s var(--phase) ease-in-out infinite;
   }
   .showcase .orbit i:nth-child(even) {
-    animation-duration: 6.4s;
-    animation-delay: -2s;
+    --phase: -2s;
   }
   .showcase .orbit i:nth-child(3n) {
-    animation-delay: -3.4s;
+    --phase: -3.4s;
   }
   .showcase .orbit i:nth-child(4n) {
-    animation-delay: -1s;
+    --phase: -1s;
   }
   .showcase article,
   .showcase .tags span,
@@ -701,8 +775,13 @@
   transform: rotate(7deg);
 }
 .showcase .preview {
-  mask-image: linear-gradient(black 60%, transparent 100%);
-  max-height: min(58vw, 660px);
+  mask-image: linear-gradient(black 65%, transparent 100%);
+  max-height: 640px;
+}
+@media (max-width: 767px) {
+  .showcase .preview {
+    max-height: 560px;
+  }
 }
 .showcase .preview div {
   height: 40px;
@@ -715,7 +794,7 @@
   color: #414141;
 }
 .showcase .preview code {
-  font: inherit;
+  font-size: 12px;
   padding: 3px 14px;
 }
 .showcase .grid3 article svg {
@@ -736,7 +815,7 @@
   padding-top: 80px;
 }
 .showcase section:not([id='why']) .wrap:not(.quick) > p {
-  max-width: 400px;
+  max-width: 42rem;
   margin-inline: auto;
   line-height: 1.5;
   text-wrap: balance;
@@ -918,13 +997,6 @@
   .showcase .credit:hover .coffee svg {
     animation: hoverCup 0.65s ease;
   }
-  .showcase .orbit i {
-    animation-name: drift;
-    animation-duration: 6s;
-  }
-  .showcase .orbit i:nth-child(odd) {
-    animation-delay: -1.3s;
-  }
   @supports (animation-timeline: view()) {
     .showcase section h2 + p,
     .showcase .terminal,
@@ -935,10 +1007,7 @@
     }
   }
 }
-@media (max-width: 680px) {
-  .showcase .preview {
-    max-height: 65vw;
-  }
+@media (max-width: 639px) {
   .showcase footer {
     grid-template-columns: 1fr;
   }
@@ -979,9 +1048,7 @@
   .showcase .terminal {
     font-size: 13px;
   }
-  .showcase .hero h1 {
-    font-size: 6.7vw;
-  }
+
   .showcase .clone {
     text-align: left;
     font-size: 12px;
@@ -1020,7 +1087,7 @@
     margin-top: 16px;
   }
 }
-@media (max-width: 950px) {
+@media (max-width: 1023px) {
   .showcase:has(.auth-shell) .palette {
     position: static;
     display: block;
