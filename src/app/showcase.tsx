@@ -1,4 +1,6 @@
 'use client';
+import { buttonVariants } from '@/components/ui/button';
+
 import styles from './showcase.module.css';
 import Link from 'next/link';
 import { ThemePicker, useShowcaseTheme } from './showcase-theme';
@@ -35,7 +37,7 @@ export function Brand() {
 }
 export function Art() {
   return (
-    <div className={styles.orbit} data-orbit aria-hidden>
+    <div className={styles.orbit} aria-hidden>
       {[
         IconBrandReact,
         IconSlashes,
@@ -68,7 +70,7 @@ export function CloneCommand() {
   return (
     <button
       type='button'
-      className={styles.clone}
+      className={buttonVariants({ variant: 'secondary', className: styles.clone })}
       onClick={copy}
       aria-label={copied ? 'Copied' : 'Copy clone command'}
     >
@@ -81,11 +83,14 @@ export function Actions({ final = false }: { final?: boolean }) {
   if (final)
     return (
       <div className={styles.actions}>
-        <a className={styles.solid} href={repo}>
+        <a className={buttonVariants({ size: 'lg', className: styles.solid })} href={repo}>
           <IconBrandGithub size={17} />
           View on GitHub
         </a>
-        <Link className={styles['outline-btn']} href='/dashboard/overview'>
+        <Link
+          className={buttonVariants({ variant: 'outline', size: 'lg' })}
+          href='/dashboard/overview'
+        >
           Live demo <IconArrowRight size={17} />
         </Link>
       </div>
@@ -93,10 +98,13 @@ export function Actions({ final = false }: { final?: boolean }) {
 
   return (
     <div className={styles.actions}>
-      <Link className={styles.solid} href='/dashboard/overview'>
+      <Link
+        className={buttonVariants({ size: 'lg', className: styles.solid })}
+        href='/dashboard/overview'
+      >
         Live demo <IconArrowRight size={18} />
       </Link>
-      <a className={styles['outline-btn']} href={repo}>
+      <a className={buttonVariants({ variant: 'outline', size: 'lg' })} href={repo}>
         <IconBrandGithub size={17} />
         Star on GitHub
       </a>
@@ -107,7 +115,6 @@ function CursorLight() {
   const light = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = light.current!;
-    const orbit = el.parentElement?.querySelector<HTMLElement>('[data-orbit]');
     const media = window.matchMedia(
       '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
     );
@@ -115,15 +122,9 @@ function CursorLight() {
       if (!media.matches || event.pointerType === 'touch') return;
       el.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       el.style.opacity = '1';
-      if (orbit && window.scrollY < window.innerHeight) {
-        const x = (event.clientX / window.innerWidth - 0.5) * 32;
-        const y = (event.clientY / window.innerHeight - 0.5) * 24;
-        orbit.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      }
     }
     function hide() {
       el.style.opacity = '0';
-      orbit?.style.removeProperty('transform');
     }
     window.addEventListener('pointermove', move);
     document.documentElement.addEventListener('pointerleave', hide);
@@ -152,7 +153,7 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
       <header>
         <div className={styles.wrap}>
           {auth ? (
-            <Link className={styles.back} href='/'>
+            <Link className={buttonVariants({ variant: 'ghost', className: styles.back })} href='/'>
               ← Back to home
             </Link>
           ) : (
@@ -168,7 +169,11 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
           {!auth && (
             <div className={styles.links}>
               <a
-                className={styles['outline-btn']}
+                className={buttonVariants({
+                  variant: 'outline',
+                  size: 'sm',
+                  className: styles.github
+                })}
                 href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
               >
                 <IconBrandGithub size={16} /> GitHub{' '}
@@ -177,10 +182,16 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
                   7.4K
                 </span>
               </a>
-              <Link className={styles.signIn} href='/auth/sign-in'>
+              <Link
+                className={buttonVariants({ variant: 'ghost', className: styles.signIn })}
+                href='/auth/sign-in'
+              >
                 Sign in
               </Link>
-              <Link className={styles.solid} href='/dashboard/overview'>
+              <Link
+                className={buttonVariants({ className: styles.solid })}
+                href='/dashboard/overview'
+              >
                 Live demo <IconArrowRight size={17} />
               </Link>
             </div>

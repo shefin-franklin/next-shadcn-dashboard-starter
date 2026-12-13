@@ -34,7 +34,7 @@
   height: 42px;
   background: var(--primary);
   color: var(--primary-foreground);
-  border-radius: 11px;
+  border-radius: var(--radius);
 }
 .shell .form h1 {
   font-size: clamp(26px, 4vw, 30px);
@@ -75,7 +75,7 @@
   padding-left: 13px;
   gap: 10px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--bg, var(--background));
 }
 .shell .control {
@@ -113,23 +113,11 @@
   cursor: pointer;
 }
 .submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
   width: 100%;
   margin-top: 22px;
   height: 44px;
-  font-weight: 500;
   font-size: 15px;
-  border-radius: 9px;
-  color: var(--primary-foreground);
-  background: var(--primary);
   cursor: pointer;
-}
-.shell .submit {
-  color: var(--primary-foreground);
-  background: var(--primary);
 }
 .submit:disabled {
   opacity: 0.6;

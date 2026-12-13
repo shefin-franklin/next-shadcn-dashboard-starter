@@ -1,4 +1,5 @@
 'use client';
+import { buttonVariants } from '@/components/ui/button';
 
 import { useEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -57,7 +58,11 @@ export function ThemePicker({ palette, mode, choose }: ReturnType<typeof useShow
   return (
     <>
       <button
-        className={styles.palette}
+        className={buttonVariants({
+          variant: 'outline',
+          size: 'icon-lg',
+          className: styles.palette
+        })}
         popoverTarget='theme-picker'
         aria-label='Switch color palette'
       >
@@ -76,6 +81,10 @@ export function ThemePicker({ palette, mode, choose }: ReturnType<typeof useShow
           {THEMES.map(({ value, name }) => (
             <button
               key={value}
+              className={buttonVariants({
+                variant: palette === value ? 'secondary' : 'outline',
+                size: 'sm'
+              })}
               aria-pressed={palette === value}
               onClick={(e) => choose(e, { palette: value })}
             >
@@ -89,6 +98,10 @@ export function ThemePicker({ palette, mode, choose }: ReturnType<typeof useShow
           {modes.map(({ label, Icon }) => (
             <button
               key={label}
+              className={buttonVariants({
+                variant: mode === label ? 'outline' : 'ghost',
+                size: 'sm'
+              })}
               aria-pressed={mode === label}
               onClick={(e) => choose(e, { mode: label })}
             >

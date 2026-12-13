@@ -1,4 +1,6 @@
 'use client';
+import { buttonVariants } from '@/components/ui/button';
+
 import styles from './auth.module.css';
 import { useId, useState, type ComponentProps, type SubmitEvent } from 'react';
 import Link from 'next/link';
@@ -31,6 +33,7 @@ function Field({ label, recovery, type = 'text', ...props }: FieldProps) {
         {secret && (
           <button
             type='button'
+            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
             aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
             aria-controls={id}
             onClick={() => setVisible(!visible)}
@@ -153,7 +156,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
       )}
       {error && <div role='alert'>{error}</div>}
       {notice && <div role='status'>{notice}</div>}
-      <button className={styles.submit} disabled={busy}>
+      <button className={buttonVariants({ size: 'lg', className: styles.submit })} disabled={busy}>
         {busy ? 'Please wait…' : action}
       </button>
       {!change && (
