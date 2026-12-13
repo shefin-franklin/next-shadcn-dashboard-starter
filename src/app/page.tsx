@@ -1,6 +1,8 @@
 import { repo } from './repository';
 import styles from './showcase.module.css';
-import Image from 'next/image';
+import { OverviewSummary } from '@/features/overview/components/overview-summary';
+import { AreaGraph } from '@/features/overview/components/area-graph';
+import { IconArrowUpRight } from '@tabler/icons-react';
 import Link from 'next/link';
 import {
   IconAdjustmentsHorizontal,
@@ -131,21 +133,18 @@ export default function Page() {
           </p>
           <Actions />
         </div>
-        <div className={[styles.preview, styles.wrap].join(' ')}>
-          <div>
-            <span>● ● ●</span>
-            <code>/dashboard/overview</code>
+        <div className={styles.wrap}>
+          <div className={styles.preview}>
+            <div className={styles.previewBar}>
+              <span>
+                <IconLayoutDashboard size={18} /> Dashboard overview
+              </span>
+              <Link href='/dashboard/overview'>
+                Open dashboard <IconArrowUpRight size={16} />
+              </Link>
+            </div>
+            <OverviewSummary revenue={<AreaGraph />} />
           </div>
-          <Link href='/dashboard/overview'>
-            <Image
-              src='/dashboard-preview.png'
-              width={1440}
-              height={850}
-              priority
-              unoptimized
-              alt='Explore the dashboard overview'
-            />
-          </Link>
         </div>
         <section id='features'>
           <div className={styles.wrap}>
@@ -285,6 +284,8 @@ export default function Page() {
           <a href={repo + '/issues'}>Issues</a>
           <a href='#faq'>FAQ</a>
           <a href={repo + '/blob/main/LICENSE'}>MIT License</a>
+          <Link href='/privacy-policy'>Privacy Policy</Link>
+          <Link href='/terms-of-service'>Terms of Service</Link>
           <Link href='/auth/sign-up'>Create account</Link>
         </nav>
       </footer>

@@ -1,8 +1,8 @@
 'use client';
 
-import { ReactNode, createContext, useContext, useEffect, useState } from 'react';
+import { ReactNode, createContext, useContext, useCallback, useEffect, useState } from 'react';
 
-import { DEFAULT_THEME } from './theme.config';
+import { DEFAULT_THEME, THEMES } from './theme.config';
 
 const COOKIE_NAME = 'active_theme';
 
@@ -26,33 +26,31 @@ export function ActiveThemeProvider({
   children: ReactNode;
   initialTheme?: string;
 }) {
-  const themeToUse = initialTheme || DEFAULT_THEME;
-  const [activeTheme, setActiveTheme] = useState<string>(themeToUse);
+  const [activeTheme, updateTheme] = useState(initialTheme || DEFAULT_THEME);
+  const setActiveTheme = useCallback((value: string) => {
+    if (!THEMES.some((t) => t.value === value)) return;
+    setThemeCookie(value);
+    updateTheme(value);
+    try {
+      // Notify other open tabs. The cookie remains the source for server rendering.
+      localStorage.setItem(COOKIE_NAME, value);
+    } catch {
+      // The current tab still works if the browser blocks local storage.
+    }
+  }, []);
 
   useEffect(() => {
-    // Only update if theme has changed
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    if (currentTheme !== activeTheme) {
-      setThemeCookie(activeTheme);
-
-      // Remove existing data-theme attribute
-      document.documentElement.removeAttribute('data-theme');
-
-      // Remove any theme classes from body (cleanup)
-      Array.from(document.body.classList)
-        .filter((className) => className.startsWith('theme-'))
-        .forEach((className) => {
-          document.body.classList.remove(className);
-        });
-
-      // Set data-theme on html element
-      if (activeTheme) {
-        document.documentElement.setAttribute('data-theme', activeTheme);
-      }
-    } else {
-      // Still update cookie in case it's missing
-      setThemeCookie(activeTheme);
+    function sync(event: StorageEvent) {
+      const value = event.newValue;
+      if (event.key === COOKIE_NAME && value && THEMES.some((t) => t.value === value))
+        updateTheme(value);
     }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = activeTheme;
   }, [activeTheme]);
 
   return (

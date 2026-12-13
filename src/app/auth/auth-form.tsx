@@ -159,6 +159,19 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
       <button className={buttonVariants({ size: 'lg', className: styles.submit })} disabled={busy}>
         {busy ? 'Please wait…' : action}
       </button>
+      {(login || register) && (
+        <p className={styles.agreement}>
+          By {login ? 'signing in' : 'creating an account'}, you agree to our{' '}
+          <Link href='/terms-of-service' target='_blank' rel='noopener'>
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link href='/privacy-policy' target='_blank' rel='noopener'>
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      )}
       {!change && (
         <p className={styles.switch}>
           {login ? 'Don’t have an account? ' : register ? 'Already have an account? ' : ''}

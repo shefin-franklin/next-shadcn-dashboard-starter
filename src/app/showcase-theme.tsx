@@ -2,6 +2,8 @@
 import { buttonVariants } from '@/components/ui/button';
 
 import { useEffect, useState, type MouseEvent } from 'react';
+import { useTheme } from 'next-themes';
+import { useThemeConfig } from '@/components/themes/active-theme';
 import { flushSync } from 'react-dom';
 import { IconCheck, IconDeviceLaptop, IconMoon, IconPalette, IconSun } from '@tabler/icons-react';
 import { THEMES } from '@/components/themes/theme.config';
@@ -15,28 +17,19 @@ const modes = [
 ] as const;
 type Mode = (typeof modes)[number]['label'];
 type Choice = { palette: string; mode: Mode };
-const storageKey = 'showcase-theme';
-
 export function useShowcaseTheme() {
-  const [choice, setChoice] = useState<Choice>({ palette: 'zen', mode: 'Dark' });
-  const [systemDark, setSystemDark] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const sync = () => setSystemDark(media.matches);
-    sync();
-    media.addEventListener('change', sync);
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-      if (
-        THEMES.some((t) => t.value === saved?.palette) &&
-        modes.some((m) => m.label === saved?.mode)
-      )
-        setChoice(saved);
-    } catch {
-      /* Storage may be disabled. */
-    }
-    return () => media.removeEventListener('change', sync);
-  }, []);
+  const { activeTheme: palette, setActiveTheme } = useThemeConfig();
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const mode: Mode = !mounted
+    ? 'Dark'
+    : theme === 'system'
+      ? 'Auto'
+      : theme === 'light'
+        ? 'Light'
+        : 'Dark';
+  const choice = { palette, mode };
   function choose(event: MouseEvent<HTMLButtonElement>, patch: Partial<Choice>) {
     const next = { ...choice, ...patch };
     if (next.palette === choice.palette && next.mode === choice.mode) return;
@@ -44,14 +37,17 @@ export function useShowcaseTheme() {
     const origin = event.detail
       ? event
       : { clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 };
-    startThemeTransition(() => flushSync(() => setChoice(next)), origin);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      /* Keep the in-memory choice. */
-    }
+    startThemeTransition(
+      () =>
+        flushSync(() => {
+          if (next.palette !== palette) setActiveTheme(next.palette);
+          if (next.mode !== mode)
+            setTheme(next.mode === 'Auto' ? 'system' : next.mode.toLowerCase());
+        }),
+      origin
+    );
   }
-  return { ...choice, choose, dark: choice.mode === 'Auto' ? systemDark : choice.mode === 'Dark' };
+  return { ...choice, choose, dark: !mounted || resolvedTheme !== 'light' };
 }
 
 export function ThemePicker({ palette, mode, choose }: ReturnType<typeof useShowcaseTheme>) {

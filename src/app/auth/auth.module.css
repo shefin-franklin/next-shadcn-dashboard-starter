@@ -157,3 +157,14 @@
     margin-bottom: 18px;
   }
 }
+.shell .form .agreement {
+  margin: 14px auto 0;
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.agreement a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
