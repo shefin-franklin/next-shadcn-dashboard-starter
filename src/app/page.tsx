@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { repo } from './repository';
 import styles from './showcase.module.css';
 import { DashboardPreview } from './dashboard-preview';
@@ -117,7 +118,8 @@ const faq = [
     'Open the theme selector in the dashboard header or change your appearance settings.'
   ]
 ];
-export default function Page() {
+export default async function Page() {
+  const host = (await headers()).get('host') ?? '';
   return (
     <Showcase>
       <main>
@@ -132,7 +134,7 @@ export default function Page() {
           <Actions />
         </div>
         <div className={styles.wrap}>
-          <DashboardPreview />
+          <DashboardPreview host={host} />
         </div>
         <section id='features'>
           <div className={styles.wrap}>
