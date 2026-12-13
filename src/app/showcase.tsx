@@ -146,7 +146,7 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
                 })}
                 href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
               >
-                <IconBrandGithub size={16} /> GitHub{' '}
+                <IconBrandGithub size={16} /> <span className={styles.githubLabel}>GitHub</span>
                 <span className={styles.stars}>
                   <IconStar size={16} />
                   7.4K

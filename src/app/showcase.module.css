@@ -356,10 +356,6 @@
   .showcase .grid3 {
     grid-template-columns: 1fr 1fr;
   }
-  .showcase .palette {
-    top: auto;
-    bottom: 14px;
-  }
   .showcase .brand small {
     display: none;
   }
@@ -379,6 +375,7 @@
   .showcase .hero .orbit i {
     position: static;
     width: 56px;
+    border-radius: min(16px, calc(var(--radius) * 2));
     height: 56px;
   }
   .showcase .hero .orbit svg {
@@ -421,9 +418,9 @@
     grid-template-columns: 1fr;
   }
   .showcase header .brand span,
-  .showcase header .github,
+  .showcase header .githubLabel,
   .showcase header .brand small,
-  .showcase header .solid svg {
+  .showcase header .signIn {
     display: none;
   }
   .showcase .hero .orbit {
@@ -437,16 +434,11 @@
     flex-direction: column;
     align-items: center;
   }
-  .showcase header .wrap {
-    padding-right: 48px;
+  .showcase .hero .actions a {
+    width: 138px;
   }
   .showcase .palette {
-    z-index: 11;
-    bottom: auto;
-    top: 13px;
     right: 16px;
-    width: 36px;
-    height: 36px;
   }
   .showcase .links {
     gap: 9px;
@@ -913,16 +905,9 @@
   translate: none;
   max-height: calc(100dvh - 76px);
 }
-@media (max-width: 1023px) {
+@media (max-width: 380px) {
   .showcase .picker {
-    inset: auto 16px 68px auto;
-    translate: none;
-    max-height: calc(100dvh - 84px);
-  }
-}
-@media (max-width: 639px) {
-  .showcase .picker {
-    inset: 60px 12px auto auto;
+    right: 12px;
   }
 }
 @keyframes openPicker {

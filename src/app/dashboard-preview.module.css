@@ -1,6 +1,6 @@
 .frame {
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 2);
+  border-radius: min(16px, calc(var(--radius) * 2));
   overflow: hidden;
   background: var(--sidebar);
   mask-image: linear-gradient(black 68%, transparent 100%);
@@ -119,6 +119,7 @@
   gap: 16px;
 }
 .charts > div:first-child > :first-child {
+  grid-column: span 2;
   grid-row: span 2;
 }
 .charts > div:first-child > * {
@@ -127,54 +128,50 @@
 .lower {
   margin-top: 16px;
 }
-@media (max-width: 1099px) {
-  .sidebar {
-    display: none;
-  }
-  .window {
-    grid-template-columns: minmax(0, 1fr);
-    zoom: 0.74;
-  }
-  .canvas {
-    margin-left: 7px;
-  }
+
+.browser a {
+  max-width: 90%;
+  min-width: 0;
 }
-@media (max-width: 959px) {
-  .charts > div:first-child {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.browser a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.viewport {
+  container-type: inline-size;
+  height: calc(100% - 40px);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+@media (max-width: 1099px) {
+  /* Keep the desktop grid intact and let touch users pan to the remaining tiles. */
+  .window {
+    min-width: 1440px;
+    zoom: 0.65;
   }
   .frame {
-    height: 610px;
+    height: clamp(280px, calc(15px + 79vw), 640px);
   }
 }
 @media (max-width: 679px) {
   .window {
-    zoom: 1;
+    zoom: 0.425;
   }
-  .frame {
-    height: auto;
-    mask-image: none;
-  }
-  .canvas {
-    margin: 0;
-    border: none;
-  }
-  .body {
-    padding: 14px;
-  }
-  .browser > span,
-  .toolbar {
+  .browser > span {
     display: none;
   }
-  .charts > div:first-child {
-    grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 449px) {
+  .window {
+    zoom: 0.34;
   }
-  .charts > div:first-child > :first-child {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .welcome {
-    font-size: 20px;
+}
+@supports (zoom: calc(1px / 1px)) {
+  @media (max-width: 1099px) {
+    .window {
+      zoom: clamp(0.28, calc(100cqw / 1070px), 0.78);
+    }
   }
 }
 @keyframes enter {

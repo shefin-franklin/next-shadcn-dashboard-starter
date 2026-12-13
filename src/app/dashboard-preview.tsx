@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
-  IconArrowUpRight,
   IconBox,
   IconBell,
   IconChartBar,
@@ -41,26 +40,15 @@ const destinations = [
   [IconSettings, 'Settings', 'settings']
 ] as const;
 
-// Only mount charts that fit. A hidden Recharts container measures zero pixels.
-function subscribeToLayout(update: () => void) {
-  const queries = [
-    window.matchMedia('(min-width: 680px)'),
-    window.matchMedia('(min-width: 960px)')
-  ];
-  queries.forEach((q) => q.addEventListener('change', update));
-  return () => queries.forEach((q) => q.removeEventListener('change', update));
-}
-function layout() {
-  return window.matchMedia('(min-width: 960px)').matches
-    ? 'wide'
-    : window.matchMedia('(min-width: 680px)').matches
-      ? 'medium'
-      : 'compact';
-}
+const subscribeToHost = () => () => {};
 
 export function DashboardPreview() {
   const { activeTheme } = useThemeConfig();
-  const size = useSyncExternalStore(subscribeToLayout, layout, () => 'compact');
+  const host = useSyncExternalStore(
+    subscribeToHost,
+    () => window.location.host,
+    () => ''
+  );
   const frame = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -69,8 +57,8 @@ export function DashboardPreview() {
       !window.IntersectionObserver ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      setVisible(true);
-      return;
+      const id = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(id);
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -95,44 +83,38 @@ export function DashboardPreview() {
       <div className={styles.browser}>
         <span aria-hidden>● ● ●</span>
         <Link href='/dashboard/overview'>
-          /dashboard/overview <IconArrowUpRight size={14} />
+          <span>{host}/dashboard/overview</span>
         </Link>
       </div>
-      <div className={styles.window}>
-        <aside className={styles.sidebar}>
-          <div className={styles.brand}>
-            <IconCommand size={32} /> Shadcn Dashboard
-          </div>
-          <div className={styles.caption}>Overview</div>
-          {destinations.map(([Icon, label, path]) => (
-            <Link key={path} href={'/dashboard/' + path}>
-              <Icon size={16} />
-              {label}
-            </Link>
-          ))}
-        </aside>
-        <div className={styles.canvas}>
-          <div className={styles.toolbar}>
-            <IconLayoutSidebar size={16} /> Dashboard <span>/</span> Overview
-            <span className={styles.theme}>
-              <IconPalette size={16} />
-              {THEMES.find((t) => t.value === activeTheme)?.name}
-            </span>
-          </div>
-          <div className={styles.body}>
-            <div className={styles.welcome}>Welcome back</div>
-            <div className={styles.subtitle}>Here’s how your business is doing.</div>
-            <div className={styles.charts}>
-              {visible && (
-                <>
-                  {size === 'compact' ? (
-                    <div>
-                      <AreaGraph />
-                    </div>
-                  ) : (
+      <div className={styles.viewport}>
+        <div className={styles.window}>
+          <aside className={styles.sidebar}>
+            <div className={styles.brand}>
+              <IconCommand size={32} /> Shadcn Dashboard
+            </div>
+            <div className={styles.caption}>Overview</div>
+            {destinations.map(([Icon, label, path]) => (
+              <Link key={path} href={'/dashboard/' + path}>
+                <Icon size={16} />
+                {label}
+              </Link>
+            ))}
+          </aside>
+          <div className={styles.canvas}>
+            <div className={styles.toolbar}>
+              <IconLayoutSidebar size={16} /> Dashboard <span>/</span> Overview
+              <span className={styles.theme}>
+                <IconPalette size={16} />
+                {THEMES.find((t) => t.value === activeTheme)?.name}
+              </span>
+            </div>
+            <div className={styles.body}>
+              <div className={styles.welcome}>Welcome back</div>
+              <div className={styles.subtitle}>Here’s how your business is doing.</div>
+              <div className={styles.charts}>
+                {visible && (
+                  <>
                     <OverviewSummary revenue={<AreaGraph />} />
-                  )}
-                  {size === 'wide' && (
                     <div className={styles.lower}>
                       <ChannelsTile className='col-span-2' />
                       <PieGraph />
@@ -146,9 +128,9 @@ export function DashboardPreview() {
                         </CardContent>
                       </Card>
                     </div>
-                  )}
-                </>
-              )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
