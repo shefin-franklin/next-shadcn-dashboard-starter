@@ -211,11 +211,11 @@ Yes. The repo ships AGENTS.md and CLAUDE.md with the project's conventions, plus
 TanStack React Query with the official SSR pattern: `queryClient.query()` prefetch on the server, `HydrationBoundary` with `dehydrate` for hydration, and `useSuspenseQuery` on the client, plus nuqs for URL-synced search-param state. Mutations invalidate the cache on success.
 
 **How do I deploy it?**
-Deploy Next.js and Express together with a private MongoDB database. See [deployment](docs/deployment.md).
+[Deploy the API to Render](server/README.md) or [host Next.js and Express together](docs/deployment.md).
 
 ## Deploy
 
-Deploy Next.js and Express together with a private MongoDB database. See [deployment](docs/deployment.md).
+[Deploy the API to Render](server/README.md) or [host Next.js and Express together](docs/deployment.md).
 
 ### Support
 

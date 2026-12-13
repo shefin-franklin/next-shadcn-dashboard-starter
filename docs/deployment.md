@@ -1,5 +1,9 @@
 # Hosting this dashboard
 
+For separate hosting, follow the [Render API and Vercel frontend guide](../server/README.md).
+
+## Single host
+
 Run the web app and API together on a Node 22 host behind an HTTPS reverse proxy. Only expose the Next.js port. The Express service binds to loopback and Next.js rewrites same-origin requests under `/api`. A static or frontend-only deployment cannot run the API.
 
 1. Provision a private MongoDB database with authentication, encryption in transit and backups. Set `MONGODB_URI` including the database name. The local Compose service has no credentials and is for development only.

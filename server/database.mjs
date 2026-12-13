@@ -8,5 +8,5 @@ export async function database(uri) {
   await db.collection('sessions').createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
   for (const name of ['products', 'users'])
     await db.collection(name).createIndex({ owner: 1, id: 1 }, { unique: true });
-  return (name) => db.collection(name);
+  return { collection: (name) => db.collection(name), ping: () => db.command({ ping: 1 }) };
 }

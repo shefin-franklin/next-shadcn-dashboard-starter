@@ -8,13 +8,14 @@ import { z } from 'zod';
 import { mailtrapConfig, sendReset } from './mailtrap.mjs';
 import { database } from './database.mjs';
 
-const db = await database(process.env.MONGODB_URI);
+const { collection: db, ping } = await database(process.env.MONGODB_URI);
 const accounts = db('accounts'),
   sessions = db('sessions');
 const app = express();
 const production = process.env.NODE_ENV === 'production';
 const origin = process.env.APP_ORIGIN;
-if (production && !origin?.startsWith('https://')) throw Error('Set HTTPS APP_ORIGIN');
+if (production && (!origin?.startsWith('https://') || new URL(origin).origin !== origin))
+  throw Error('Set APP_ORIGIN to the HTTPS frontend origin without a trailing slash');
 const mail = mailtrapConfig(process.env);
 const cookie = production ? '__Host-dashboard' : 'dashboard';
 const options = { httpOnly: true, sameSite: 'lax', secure: production, path: '/' };
@@ -31,6 +32,15 @@ const password = z.string().min(12).max(128);
 const login = z.object({ email, password });
 const unauthorized = (res) => res.status(401).json({ error: 'Please sign in again.' });
 app.disable('x-powered-by');
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
+app.get('/health', async (_req, res) => {
+  try {
+    await ping();
+    res.json({ status: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
 app.use(
   (req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
@@ -294,6 +304,6 @@ app.use((err, req, res, next) => {
   console.error('API failure', err.name, err.code);
   res.status(err.status === 413 ? 413 : 500).json({ error: 'Request failed.' });
 });
-app.listen(Number(process.env.API_PORT || 4000), '127.0.0.1', () =>
+app.listen(Number(process.env.API_PORT || 4000), process.env.API_HOST || '127.0.0.1', () =>
   console.log('Dashboard API ready')
 );

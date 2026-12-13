@@ -1,3 +1,4 @@
+import { apiOrigin } from './src/lib/api-origin';
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs/config';
 
@@ -9,7 +10,7 @@ const baseConfig: NextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://127.0.0.1:' + (process.env.API_PORT || 4000) + '/api/:path*'
+        destination: apiOrigin + '/api/:path*'
       }
     ];
   },

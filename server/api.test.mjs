@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { mailtrapConfig, sendReset } from './mailtrap.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,19 +20,23 @@ test('accounts, private records, preferences and session revocation', async (t) 
     }
   `);
   const origin = 'http://localhost:3000';
-  const api = spawn(process.execPath, ['--import', mock, 'server/api.mjs'], {
-    env: {
-      ...process.env,
-      API_PORT: '4098',
-      MONGODB_URI: uri,
-      NODE_ENV: 'test',
-      APP_ORIGIN: origin,
-      MAIL_FROM: 'support@example.org',
-      MAILTRAP_API_TOKEN: 'test-only',
-      MAILTRAP_INBOX_ID: ''
-    },
-    stdio: ['ignore', 'pipe', 'inherit', 'ipc']
-  });
+  const api = spawn(
+    process.execPath,
+    ['--import', mock, fileURLToPath(new URL('./index.mjs', import.meta.url))],
+    {
+      env: {
+        ...process.env,
+        PORT: '4098',
+        MONGODB_URI: uri,
+        NODE_ENV: 'test',
+        APP_ORIGIN: origin,
+        MAIL_FROM: 'support@example.org',
+        MAILTRAP_API_TOKEN: 'test-only',
+        MAILTRAP_INBOX_ID: ''
+      },
+      stdio: ['ignore', 'pipe', 'inherit', 'ipc']
+    }
+  );
   t.after(async () => {
     api.kill();
     await client.db().dropDatabase();
@@ -43,6 +48,9 @@ test('accounts, private records, preferences and session revocation', async (t) 
       throw Error('API failed to start');
     })
   ]);
+  const health = await fetch('http://127.0.0.1:4098/health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { status: 'ok' });
   const one = { name: 'Alex Test', email: 'alex@example.org', password: randomUUID() };
   async function request(path, method = 'GET', body, cookie = '', expected = 200) {
     const res = await fetch('http://127.0.0.1:4098/api/' + path, {
