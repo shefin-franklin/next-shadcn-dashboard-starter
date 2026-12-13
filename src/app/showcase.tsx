@@ -132,7 +132,9 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
                     7.4K
                   </span>
                 </a>
-                <Link href='/auth/sign-in'>Sign in</Link>
+                <Link className={styles.signIn} href='/auth/sign-in'>
+                  Sign in
+                </Link>
                 <Link className={styles.solid} href='/dashboard/overview'>
                   Live demo <IconArrowRight size={17} />
                 </Link>

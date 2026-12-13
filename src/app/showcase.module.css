@@ -97,9 +97,25 @@
 .showcase nav {
   gap: 2rem;
 }
-.showcase a:not(:where(header .outline-btn)):hover,
+.showcase a:not(:where(.outline-btn, .signIn)):hover,
 .showcase button:hover {
   filter: brightness(1.19);
+}
+.showcase .signIn {
+  padding: 7px min(10px, 2vw);
+  margin-inline: max(-10px, -2vw);
+  line-height: 1.2;
+  border-radius: 7px;
+}
+.showcase .signIn:hover {
+  background-color: var(--panel);
+}
+.showcase .outline-btn:hover {
+  background-color: color-mix(in srgb, var(--panel) 97%, var(--ink));
+}
+.showcase .actions .outline-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--panel));
+  color: #fff;
 }
 .showcase .actions {
   justify-content: center;
@@ -710,12 +726,17 @@
     --phase: -1s;
   }
   .showcase .tags span,
-  .showcase .solid,
-  .showcase .outline-btn {
+  .showcase .solid {
     transition:
       transform 200ms ease,
       border-color 200ms ease,
       filter 200ms ease;
+  }
+  .showcase :is(.signIn, .outline-btn) {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
   }
   .showcase .solid svg {
     transition: transform 200ms ease;
@@ -723,7 +744,7 @@
   .showcase .solid:hover svg {
     transform: translateX(3px);
   }
-  .showcase :is(.tags span, .actions .outline-btn):hover {
+  .showcase .tags span:hover {
     transform: translateY(-3px);
     border-color: color-mix(in srgb, var(--accent) 28%, transparent);
   }
