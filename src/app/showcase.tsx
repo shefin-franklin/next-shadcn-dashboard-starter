@@ -25,11 +25,13 @@ import {
 import { repo } from './repository';
 export function Brand() {
   return (
-    <Link className={styles.brand} href='/' aria-label='Shefin Dashboard home'>
+    <Link className={styles.brand} href='/' aria-label='Shadcn Dashboard by Shefin home'>
       <b>
         <IconCommand size={20} />
       </b>
-      <span>Shefin Dashboard</span>
+      <span>
+        Shadcn Dashboard <small>by Shefin</small>
+      </span>
     </Link>
   );
 }
