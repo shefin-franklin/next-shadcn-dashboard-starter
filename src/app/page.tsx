@@ -79,7 +79,7 @@ const reasons = [
 const faq = [
   [
     'Is it production ready?',
-    'Before deploying, connect a private MongoDB database, configure HTTPS and set up Mailtrap for password recovery.'
+    'Before deploying, connect a private MongoDB database, configure HTTPS and set up Mailtrap for email verification and password recovery.'
   ],
   [
     'How do I reset my password?',

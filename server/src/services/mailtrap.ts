@@ -75,6 +75,35 @@ export async function sendReset(
   code: string,
   send = fetch
 ) {
+  await sendMessage(config, email, 'Password recovery', resetMessage(config.origin, code), send);
+}
+
+export async function sendVerification(
+  config: NonNullable<ReturnType<typeof mailtrapConfig>>,
+  email: string,
+  code: string
+) {
+  const subject = 'Verify your Shefin Dashboard email';
+  const warning =
+    'This code expires in 10 minutes. Never share it. If you didn’t request this, ignore this email.';
+  await sendMessage(config, email, 'Email verification', {
+    subject,
+    text: subject + '\n\nYour verification code is ' + code + '.\n\n' + warning,
+    html: `<div style="background:#141414;color:#e8e4dc;padding:36px;text-align:center;font-family:Arial,sans-serif">
+      <h1 style="font-size:22px">${subject}</h1>
+      <p>Enter this code to finish creating your account.</p>
+      <strong style="display:inline-block;background:#292929;padding:16px 24px;border-radius:12px;font-size:32px;letter-spacing:6px">${code}</strong>
+      <p style="color:#b5afa8">${warning}</p></div>`
+  });
+}
+
+async function sendMessage(
+  config: NonNullable<ReturnType<typeof mailtrapConfig>>,
+  email: string,
+  category: string,
+  message: ReturnType<typeof resetMessage>,
+  send = fetch
+) {
   const response = await send(config.url, {
     method: 'POST',
     redirect: 'error',
@@ -83,10 +112,10 @@ export async function sendReset(
     body: JSON.stringify({
       from: { email: config.from, name: 'Shefin Dashboard' },
       to: [{ email }],
-      category: 'Password recovery',
-      ...resetMessage(config.origin, code)
+      category,
+      ...message
     })
   });
   if (!response.ok || (await response.json()).success !== true)
-    throw Error('Mailtrap rejected password recovery');
+    throw Error('Mailtrap rejected message');
 }

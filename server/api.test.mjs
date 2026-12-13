@@ -65,11 +65,60 @@ test('accounts, private records, preferences and session revocation', async (t) 
   }
   await request('products', 'GET', undefined, '', 401);
   await request('auth/signup', 'POST', { ...one, password: 'short' }, '', 400);
-  const alice = await request('auth/signup', 'POST', one);
+  async function issue(email) {
+    const [[{ body: message }], response] = await Promise.all([
+      once(api, 'message'),
+      request('auth/request-code', 'POST', { email })
+    ]);
+    assert.equal(response.cookie, undefined);
+    assert.deepEqual(response.body, { ok: true });
+    assert.deepEqual(message.to, [{ email }]);
+    assert.match(message.html, /10 minutes/);
+    return message.text.match(/code is ([0-9]{6})/)[1];
+  }
+  const codes = client.db().collection('signup_codes');
+  await request('auth/signup', 'POST', one, '', 400);
+  const first = await issue(one.email);
+  await request('auth/login', 'POST', one, '', 401);
+  await request('auth/request-code', 'POST', { email: one.email.toUpperCase() }, '', 429);
+  const wrong = first === '000000' ? '111111' : '000000';
+  await request('auth/signup', 'POST', { ...one, code: wrong }, '', 400);
+  const alice = await request('auth/signup', 'POST', { ...one, code: first });
+  assert.ok((await client.db().collection('accounts').findOne({ _id: one.email })).emailVerifiedAt);
+  await request('auth/signup', 'POST', { ...one, code: first }, '', 400);
+  const locked = { ...one, email: 'locked@example.org' };
+  const original = await issue(locked.email);
+  for (let i = 0; i < 5; i++)
+    await request(
+      'auth/signup',
+      'POST',
+      { ...locked, code: original === '111111' ? '222222' : '111111' },
+      '',
+      400
+    );
+  await request('auth/signup', 'POST', { ...locked, code: original }, '', 400);
+  await codes.updateOne({ _id: locked.email }, { $set: { resendAt: new Date(0) } });
+  const replacement = await issue(locked.email);
+  assert.equal((await codes.findOne({ _id: locked.email })).remaining, 5);
+  if (original !== replacement)
+    await request('auth/signup', 'POST', { ...locked, code: original }, '', 400);
+  await codes.updateOne({ _id: locked.email }, { $set: { expires: new Date(0) } });
+  await request('auth/signup', 'POST', { ...locked, code: replacement }, '', 400);
   assert.equal(alice.body.email, one.email);
-  await request('auth/signup', 'POST', { ...one, email: one.email.toUpperCase() }, '', 409);
+  const duplicate = await issue(one.email);
+  await request(
+    'auth/signup',
+    'POST',
+    { ...one, email: one.email.toUpperCase(), code: duplicate },
+    '',
+    409
+  );
   await request('auth/login', 'POST', { ...one, password: randomUUID() }, '', 401);
-  const other = await request('auth/signup', 'POST', { ...one, email: 'other@example.org' });
+  const other = await request('auth/signup', 'POST', {
+    ...one,
+    code: await issue('other@example.org'),
+    email: 'other@example.org'
+  });
   const session = await request('auth/login', 'POST', one);
   assert.equal(session.cookie.split('.').length, 3);
   await request('auth/me', 'GET', undefined, session.cookie + 'x', 401);

@@ -3,6 +3,7 @@ export interface Account {
   _id: string;
   name: string;
   owner: string;
+  emailVerifiedAt?: Date;
   version: string;
   salt: string;
   hash: string;
@@ -23,6 +24,14 @@ export const client = new MongoClient(uri || 'mongodb://127.0.0.1:27017/dashboar
 });
 export const db = client.db();
 export const accounts = db.collection<Account>('accounts');
+export const verifications = db.collection<{
+  _id: string;
+  nonce: string;
+  signature: string;
+  remaining: number;
+  resendAt: Date;
+  expires: Date;
+}>('signup_codes');
 export const sessions = db.collection<{
   _id: string;
   email: string;
@@ -34,6 +43,7 @@ export const ping = () => db.command({ ping: 1 });
 export async function connect() {
   await client.connect();
   await Promise.all([
+    verifications.createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
     sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 }),
     accounts.createIndex({ reset: 1 }, { sparse: true }),
     ...['products', 'users'].flatMap((name) => [

@@ -8,12 +8,37 @@ import { signIn, cookie, options } from '../services/session.ts';
 import { unauthorized } from '../middleware/auth.ts';
 import { credentials, derive, token, digest } from '../utils/crypto.ts';
 import { email, password, login as loginInput } from '../schemas/input.ts';
+import { consumeCode, issueCode } from '../services/verification.ts';
 const mail = mailtrapConfig(process.env);
+export const requestCode: RequestHandler = async (req, res) => {
+  const id = email.parse(req.body?.email);
+  if (!mail)
+    return res
+      .status(503)
+      .json({ error: 'Email verification is not configured. Contact your administrator.' });
+  // Only disclose duplicate accounts after the caller proves email ownership.
+  const status = await issueCode(mail, id);
+  if (status === 'failed')
+    return res.status(503).json({ error: 'Could not send your code. Please try again.' });
+  if (status === 'cooldown')
+    return res.status(429).json({
+      cooldown: true,
+      error: 'A code was sent recently. Check your inbox or wait a minute.'
+    });
+  res.json({ ok: true });
+};
 export const signup: RequestHandler = async (req, res) => {
-  const input = loginInput.extend({ name: z.string().trim().min(2).max(50) }).parse(req.body);
+  const input = loginInput
+    .extend({ name: z.string().trim().min(2).max(50), code: z.string().regex(/^[0-9]{6}$/) })
+    .parse(req.body);
+  if (!(await consumeCode(input.email, input.code)))
+    return res
+      .status(400)
+      .json({ error: 'Invalid or expired code. Check the latest email or request a new code.' });
   const account = {
     _id: input.email,
     name: input.name,
+    emailVerifiedAt: new Date(),
     owner: token(),
     ...(await credentials(input.password))
   };

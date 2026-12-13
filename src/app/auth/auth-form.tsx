@@ -1,14 +1,19 @@
 'use client';
 import { buttonVariants } from '@/components/ui/button';
 
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import styles from './auth.module.css';
-import { useId, useState, type ComponentProps, type SubmitEvent } from 'react';
+import { useEffect, useId, useState, type ComponentProps, type SubmitEvent } from 'react';
 import Link from 'next/link';
 import { IconCommand, IconEye, IconEyeOff } from '@tabler/icons-react';
 import { Showcase } from '../showcase';
 const copy = {
   login: ['Welcome back', 'Sign in to Shefin Dashboard.', 'Sign in'],
-  signup: ['Create your account', 'Get started with Shefin Dashboard.', 'Create account'],
+  signup: [
+    'Create your account',
+    'We’ll email you a six-digit verification code.',
+    'Send verification code'
+  ],
   forgot: ['Forgot your password?', 'Enter your email to request a reset link.', 'Send reset link'],
   reset: ['Choose a password', 'Your other sessions will be signed out.', 'Reset password'],
   password: [
@@ -54,12 +59,55 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
   const register = mode === 'signup',
     login = mode === 'login',
     change = mode === 'password';
+  const [address, setAddress] = useState('');
+  const [code, setCode] = useState('');
+  const [seconds, setSeconds] = useState(0);
+  const verifying = register && !!address;
+  const requesting = register && !verifying;
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
+
+  async function requestCode(email: string) {
+    pending(true);
+    fail('');
+    inform('');
+    try {
+      const response = await fetch('/api/auth/request-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const result = await response.json();
+      if (!response.ok && !result.cooldown) {
+        fail(result.error || 'Unable to send your code.');
+        return;
+      }
+      setAddress(email);
+      setSeconds(60);
+      if (response.ok) setCode('');
+      if (result.cooldown) inform(result.error);
+      else if (verifying) inform('New code sent. Use the latest email.');
+    } catch {
+      fail('Unable to connect. Please try again.');
+    } finally {
+      pending(false);
+    }
+  }
+
   async function submit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     fail('');
     inform('');
+    if (requesting) return requestCode(String(data.email).trim());
+    if (verifying) {
+      data.email = address;
+      data.code = code;
+    }
     if (data.confirm !== undefined && data.password !== data.confirm) {
       fail('The passwords do not match.');
       return;
@@ -102,9 +150,58 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           <IconCommand size={25} aria-hidden />
         </div>
       )}
-      <h1>{title}</h1>
-      <p>{description}</p>
-      {register && (
+      <h1>{verifying ? 'Check your email' : title}</h1>
+      {verifying ? (
+        <>
+          <p className='wrap-anywhere'>
+            Enter the code sent to <strong>{address}</strong>. It expires in 10 minutes.
+          </p>
+          <InputOTP
+            key={address}
+            aria-label='Six-digit verification code'
+            autoComplete='one-time-code'
+            inputMode='numeric'
+            pattern='[0-9]*'
+            maxLength={6}
+            value={code}
+            onChange={setCode}
+            containerClassName='justify-center'
+            disabled={busy}
+          >
+            <InputOTPGroup>
+              {Array.from({ length: 6 }, (_, index) => (
+                <InputOTPSlot key={index} index={index} className='h-12 w-11 text-xl font-medium' />
+              ))}
+            </InputOTPGroup>
+          </InputOTP>
+          <div className='mt-3 flex justify-between text-sm'>
+            <button
+              type='button'
+              className='cursor-pointer hover:underline'
+              disabled={busy}
+              onClick={() => {
+                setAddress('');
+                setCode('');
+                fail('');
+                inform('');
+              }}
+            >
+              Change email
+            </button>
+            <button
+              type='button'
+              className='cursor-pointer hover:underline disabled:opacity-60'
+              disabled={busy || seconds > 0}
+              onClick={() => requestCode(address)}
+            >
+              {seconds ? 'Resend in ' + seconds + 's' : 'Resend code'}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p>{description}</p>
+      )}
+      {verifying && (
         <Field
           label='Full name'
           name='name'
@@ -114,7 +211,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           placeholder='Alex Morgan'
         />
       )}
-      {(register || login || mode === 'forgot') && (
+      {(requesting || login || mode === 'forgot') && (
         <Field
           label='Email address'
           name='email'
@@ -132,7 +229,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           autoComplete='current-password'
         />
       )}
-      {mode !== 'forgot' && (
+      {!requesting && mode !== 'forgot' && (
         <Field
           label={login || register ? 'Password' : 'New password'}
           name='password'
@@ -144,7 +241,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           placeholder={login ? 'Enter your password' : 'At least 12 characters'}
         />
       )}
-      {!login && mode !== 'forgot' && (
+      {!requesting && !login && mode !== 'forgot' && (
         <Field
           label='Confirm password'
           name='confirm'
@@ -156,8 +253,11 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
       )}
       {error && <div role='alert'>{error}</div>}
       {notice && <div role='status'>{notice}</div>}
-      <button className={buttonVariants({ size: 'lg', className: styles.submit })} disabled={busy}>
-        {busy ? 'Please wait…' : action}
+      <button
+        className={buttonVariants({ size: 'lg', className: styles.submit })}
+        disabled={busy || (verifying && code.length !== 6)}
+      >
+        {busy ? 'Please wait…' : verifying ? 'Verify and create account' : action}
       </button>
       {(login || register) && (
         <p className={styles.agreement}>

@@ -22,9 +22,9 @@ export default function PrivacyPolicy() {
       <h2>Service providers and security</h2>
       <p>
         Hosting and database providers process requests and store data to operate the service. We
-        use request information such as IP addresses to limit repeated attempts. When you request a
-        password reset, Mailtrap processes your email address and the reset message. Reset links
-        expire after 15 minutes.
+        use request information such as IP addresses to limit repeated attempts. Mailtrap processes
+        your email address and message when you request a sign-up code or password reset. Sign-up
+        codes expire after 10 minutes. Reset links expire after 15 minutes.
       </p>
       <h2>Retention and your choices</h2>
       <p>

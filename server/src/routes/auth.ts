@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import * as auth from '../controllers/auth.ts';
-import { throttle } from '../middleware/limits.ts';
+import { throttle, sendLimit, signupLimit } from '../middleware/limits.ts';
 import { requireAccount } from '../middleware/auth.ts';
 export const authRoutes = Router();
-authRoutes.post('/signup', throttle, auth.signup);
+authRoutes.post('/request-code', sendLimit, auth.requestCode);
+authRoutes.post('/signup', signupLimit, auth.signup);
 authRoutes.post('/login', throttle, auth.login);
 authRoutes.post('/forgot', throttle, auth.forgot);
 authRoutes.post('/reset', throttle, auth.reset);
