@@ -125,7 +125,6 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
                 <a
                   className={styles['outline-btn']}
                   href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
-                  title='Original template · star count from reference screenshot'
                 >
                   <IconBrandGithub size={16} /> GitHub{' '}
                   <span className={styles.stars}>

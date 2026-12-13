@@ -97,7 +97,7 @@
 .showcase nav {
   gap: 2rem;
 }
-.showcase a:hover,
+.showcase a:not(:where(header .outline-btn)):hover,
 .showcase button:hover {
   filter: brightness(1.19);
 }
@@ -709,7 +709,6 @@
   .showcase .orbit i:nth-child(4n) {
     --phase: -1s;
   }
-  .showcase article,
   .showcase .tags span,
   .showcase .solid,
   .showcase .outline-btn {
@@ -724,7 +723,7 @@
   .showcase .solid:hover svg {
     transform: translateX(3px);
   }
-  .showcase :is(article, .tags span, .outline-btn):hover {
+  .showcase :is(.tags span, .actions .outline-btn):hover {
     transform: translateY(-3px);
     border-color: color-mix(in srgb, var(--accent) 28%, transparent);
   }
