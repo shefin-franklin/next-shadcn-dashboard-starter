@@ -20,14 +20,16 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [board, chat, notifications] = await Promise.all(
-    ['kanban', 'chat', 'notifications'].map((key) =>
-      backend<Record<string, unknown> | null>('/state/' + key)
-    )
+  const {
+    kanban: board,
+    chat,
+    notifications
+  } = await backend<Record<'kanban' | 'chat' | 'notifications', Record<string, unknown> | null>>(
+    '/state'
   );
   // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
+  const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
   return (
     <KBar>
       {/* Fixed-height shell: the sidebar sits on the --sidebar canvas and the page is an

@@ -163,7 +163,7 @@ See `env.example.txt` for the variables you need. They cover authentication and 
 
 Before creating accounts, [configure Mailtrap](docs/deployment.md) in `.env.local` with `APP_ORIGIN=http://localhost:3000`, `MAIL_FROM`, `MAILTRAP_API_TOKEN` and a sandbox `MAILTRAP_INBOX_ID` for testing. Restart the API. Open http://localhost:3000 and use the six-digit code from the sandbox inbox to finish registration. Express listens on loopback port 4000. Next.js forwards /api requests to it. Run `bun run test:api` with the local Compose database for an isolated integration test including a mocked Mailtrap API. Also run `bun run typecheck`, `bun run lint` and `bun run build`.
 
-[Preview the password reset email](docs/password-reset-preview.png) and [configure Mailtrap](docs/deployment.md).
+[Preview the password reset email](docs/password-reset-preview.png), [preview the verification email](docs/verification-preview.png) and [configure Mailtrap](docs/deployment.md).
 
 Each login owns its own product catalog, user directory, Kanban board, notification state, chat history and settings. Directory entries are contacts and have no sign-in rights. The overview metrics, AI responses and chat correspondents are examples. The original template cleanup script predates these integrations and can remove required code. Avoid using it on this fork.
 

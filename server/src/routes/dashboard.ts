@@ -18,4 +18,5 @@ for (const name of ['products', 'users'] as const) {
     .put(c.update)
     .delete(c.remove);
 }
+dashboard.get('/state', state.readDashboardState);
 dashboard.route('/state/:key').get(state.read).put(state.write);

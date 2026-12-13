@@ -47,12 +47,28 @@ const railPadding = 'group-data-[collapsible=icon]:px-1';
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
   const filteredGroups = useFilteredNavGroups(navGroups);
   const activeUrl = getActiveUrl(pathname, filteredGroups);
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
-      <SidebarHeader className={railPadding} />
+      <SidebarHeader className={railPadding}>
+        <Link
+          href='/dashboard/overview'
+          aria-label='Admin Dashboard'
+          title='Admin Dashboard'
+          onClick={() => setOpenMobile(false)}
+          className='hover:bg-sidebar-accent/40 focus-visible:ring-sidebar-ring flex h-14 items-center gap-3 rounded-xl px-2 outline-none focus-visible:ring-2 group-data-[collapsible=icon]:px-0'
+        >
+          <span className='bg-sidebar-primary text-sidebar-primary-foreground grid size-10 shrink-0 place-items-center rounded-xl group-data-[collapsible=icon]:size-8'>
+            <Icons.dashboard className='size-5' aria-hidden />
+          </span>
+          <span className='truncate text-base font-semibold tracking-tight group-data-[collapsible=icon]:hidden'>
+            Admin Dashboard
+          </span>
+        </Link>
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
@@ -292,7 +308,7 @@ function NavUser() {
                 <Icons.notification />
                 Notifications
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
+              <DropdownMenuItem onClick={() => router.push('/dashboard/settings/profile')}>
                 <Icons.settings />
                 Settings
               </DropdownMenuItem>

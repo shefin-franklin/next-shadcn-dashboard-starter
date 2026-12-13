@@ -242,7 +242,7 @@ export function DashboardPreview({ host }: { host: string }) {
                 <div>
                   <Link href='/dashboard/settings/profile'>Profile</Link>
                   <Link href='/dashboard/notifications'>Notifications</Link>
-                  <Link href='/dashboard/settings'>Settings</Link>
+                  <Link href='/dashboard/settings/profile'>Settings</Link>
                 </div>
               </details>
             </aside>

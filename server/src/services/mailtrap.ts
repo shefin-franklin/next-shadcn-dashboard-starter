@@ -36,6 +36,62 @@ export function mailtrapConfig({
   };
 }
 
+function emailFrame({
+  title,
+  preview,
+  intro,
+  action,
+  detail,
+  footer
+}: Record<'title' | 'preview' | 'intro' | 'action' | 'detail' | 'footer', string>) {
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>${title}</title>
+</head>
+<body style="margin:0;background:#141414;color:#f7f6f1;font-family:Arial,Helvetica,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden">${preview}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#141414">
+<tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;table-layout:fixed">
+<tr><td bgcolor="#202120" style="border:1px solid #373936;border-radius:20px;padding:32px 7%">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td width="36" height="36" align="center" bgcolor="#bcf5d0" style="color:#122b20;border-radius:10px;font-size:22px;font-weight:bold">⌘</td>
+<td style="padding-left:10px;color:#f7f6f1;font-size:17px;font-weight:bold;letter-spacing:-.5px">Shefin Dashboard</td>
+</tr></table>
+<h1 style="font-size:27px;line-height:34px;letter-spacing:-.9px;margin:32px 0 10px;color:#f7f6f1">${title}</h1>
+<p style="margin:0 0 24px;color:#c7cbc5;font-size:16px;line-height:24px">${intro}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed"><tr>
+<td align="center" bgcolor="#bcf5d0" style="border-radius:12px;color:#122b20">${action}</td>
+</tr></table>
+<div style="margin-top:18px;color:#c7cbc5;font-size:14px;line-height:22px">${detail}</div>
+<div style="margin-top:26px;border-top:1px solid #40423f;padding-top:20px;color:#aeb4ac;font-size:13px;line-height:20px">${footer}</div>
+</td></tr></table></td></tr></table></body></html>`;
+}
+
+export function verificationMessage(code: string) {
+  const subject = 'Verify your Shefin Dashboard email';
+  const warning = 'Never share this code. If you didn’t request it, you can ignore this email.';
+  return {
+    subject,
+    text:
+      subject +
+      '\n\nYour verification code is ' +
+      code +
+      '. It expires in 10 minutes.\n\n' +
+      warning,
+    html: emailFrame({
+      title: 'Verify your email',
+      preview: 'Your one-time sign-up code expires in 10 minutes.',
+      intro: 'Enter this code on the sign-up screen to finish creating your account.',
+      action: `<div dir="ltr" style="padding:20px 0 20px 6px;font:bold 34px/42px 'Courier New',monospace;letter-spacing:6px">${code}</div>`,
+      detail:
+        'This code works once and expires in <strong>10 minutes</strong>. If you requested another code, use the latest one.',
+      footer: warning
+    })
+  };
+}
+
 export function resetMessage(origin: string, code: string) {
   const link = new URL('/auth/reset', origin);
   link.hash = code;
@@ -50,31 +106,17 @@ export function resetMessage(origin: string, code: string) {
       'The link works once. Resetting your password signs you out on every device.',
       'If you didn’t request a password reset, you can ignore this email.'
     ].join('\n\n'),
-    html: `<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><title>${subject}</title>
-</head>
-<body style="margin:0;background:#141414;color:#e8e4dc;font-family:Arial,Helvetica,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden">Your one-time reset link expires in 15 minutes.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#141414">
-<tr><td align="center" style="padding:44px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;table-layout:fixed">
-<tr><td align="center" style="padding-bottom:26px;font-size:18px;font-weight:bold;letter-spacing:-.5px;color:#e8e4dc">
-<span style="display:inline-block;background:#d2cfc3;color:#222222;border-radius:8px;line-height:36px;width:36px;font-size:21px;vertical-align:middle">⌘</span>&nbsp; Shefin Dashboard
-</td></tr>
-<tr><td bgcolor="#1d1d1d" align="center" style="padding:38px 7%;border:1px solid #313131;border-radius:20px">
-<h1 style="font-size:28px;line-height:34px;letter-spacing:-1px;margin:0 0 14px;color:#e8e4dc">Reset your password</h1>
-<p style="margin:0 0 26px;color:#b5afa8;font-size:16px;line-height:25px">Use the button below to choose a new password for your dashboard account.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" bgcolor="#d2cfc3" style="border-radius:8px;mso-padding-alt:15px">
-<a href="${url}" style="display:block;padding:15px 8px;color:#222222;font-weight:bold;font-size:15px;text-decoration:none">Reset password &nbsp;→</a>
-</td></tr></table>
-<p style="margin:20px 0 24px;color:#b5afa8;font-size:14px;line-height:22px">This link works once and expires in <strong style="color:#e8e4dc">15 minutes</strong>. Changing your password signs you out on every device.</p>
-<div style="border-top:1px solid #363636;padding-top:20px;text-align:left;font-size:13px;line-height:20px;color:#b5afa8">If the button doesn’t work, copy this link into your browser:
-<p style="margin:8px 0 0;word-break:break-all;overflow-wrap:anywhere"><a href="${url}" style="color:#d2cfc3">${url}</a></p></div>
-</td></tr>
-<tr><td align="center" style="padding:22px 14px;color:#a19b94;font-size:13px;line-height:21px">Didn’t request a password reset? You can ignore this email.<br>Your password will stay the same.</td></tr>
-</table></td></tr></table></body></html>`
+    html: emailFrame({
+      title: 'Reset your password',
+      preview: 'Your one-time password reset link expires in 15 minutes.',
+      intro:
+        'Choose a new password for your Shefin Dashboard account. This will sign you out on every device.',
+      action: `<a href="${url}" style="display:block;padding:17px 8px;color:#122b20;font-size:16px;font-weight:bold;text-decoration:none">Reset password &nbsp;→</a>`,
+      detail: `This link works once and expires in <strong>15 minutes</strong>.
+      <p style="margin:18px 0 4px">If the button doesn’t work, copy this link into your browser.</p>
+      <a href="${url}" style="word-break:break-all;overflow-wrap:anywhere;color:#bcf5d0;font-size:13px">${url}</a>`,
+      footer: 'Didn’t request a reset? Ignore this email. Your password will stay the same.'
+    })
   };
 }
 
@@ -92,18 +134,7 @@ export async function sendVerification(
   email: string,
   code: string
 ) {
-  const subject = 'Verify your Shefin Dashboard email';
-  const warning =
-    'This code expires in 10 minutes. Never share it. If you didn’t request this, ignore this email.';
-  await sendMessage(config, email, 'Email verification', {
-    subject,
-    text: subject + '\n\nYour verification code is ' + code + '.\n\n' + warning,
-    html: `<div style="background:#141414;color:#e8e4dc;padding:36px;text-align:center;font-family:Arial,sans-serif">
-      <h1 style="font-size:22px">${subject}</h1>
-      <p>Enter this code to finish creating your account.</p>
-      <strong style="display:inline-block;background:#292929;padding:16px 24px;border-radius:12px;font-size:32px;letter-spacing:6px">${code}</strong>
-      <p style="color:#b5afa8">${warning}</p></div>`
-  });
+  await sendMessage(config, email, 'Email verification', verificationMessage(code));
 }
 
 async function sendMessage(

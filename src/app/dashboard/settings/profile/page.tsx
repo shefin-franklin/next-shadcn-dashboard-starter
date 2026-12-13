@@ -7,9 +7,12 @@ export const metadata = {
 };
 
 export default async function Page() {
-  const parsed = profileSchema.safeParse(await backend('/state/profile'));
+  const [profile, me] = await Promise.all([
+    backend('/state/profile'),
+    backend<{ name: string; email: string }>('/auth/me')
+  ]);
+  const parsed = profileSchema.safeParse(profile);
   const values = parsed.success ? parsed.data : defaultProfile;
-  const me = await backend<{ name: string; email: string }>('/auth/me');
   const initial = {
     ...(parsed.success ? values : { name: me.name, bio: '', website: '', username: 'member' }),
     email: me.email

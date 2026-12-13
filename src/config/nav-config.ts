@@ -159,7 +159,7 @@ export const navGroups: NavGroup[] = [
           },
           {
             title: 'Settings',
-            url: '/dashboard/settings',
+            url: '/dashboard/settings/profile',
             icon: 'settings',
             shortcut: ['s', 's']
           },

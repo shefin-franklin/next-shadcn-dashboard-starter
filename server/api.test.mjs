@@ -171,6 +171,17 @@ test('accounts, private records, preferences and session revocation', async (t) 
     columns: { backlog: [{ title: 'Test', id: '1', priority: 'low' }], inProgress: [], done: [] }
   };
   await request('state/kanban', 'PUT', state, alice.cookie);
+  await request('state', 'GET', undefined, '', 401);
+  assert.deepEqual((await request('state', 'GET', undefined, session.cookie)).body, {
+    kanban: state,
+    chat: null,
+    notifications: null
+  });
+  assert.deepEqual((await request('state', 'GET', undefined, other.cookie)).body, {
+    kanban: null,
+    chat: null,
+    notifications: null
+  });
   assert.deepEqual((await request('state/kanban', 'GET', undefined, session.cookie)).body, state);
   assert.equal((await request('state/kanban', 'GET', undefined, other.cookie)).body, null);
   const password = randomUUID();

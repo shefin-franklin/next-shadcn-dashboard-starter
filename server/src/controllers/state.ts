@@ -6,6 +6,14 @@ const stateKeys = z.enum(['chat', 'kanban', 'notifications', 'profile', 'account
 function stateId(req: Request) {
   return req.account.owner + ':' + stateKeys.parse(req.params.key);
 }
+// Load only the signed-in user's three shared dashboard stores.
+export const readDashboardState: RequestHandler = async (req, res) => {
+  const keys = ['kanban', 'chat', 'notifications'];
+  const ids = keys.map((key) => req.account.owner + ':' + key);
+  const docs = await state.find({ _id: { $in: ids } }).toArray();
+  const values = new Map(docs.map((doc) => [doc._id, doc.value]));
+  res.json(Object.fromEntries(keys.map((key, i) => [key, values.get(ids[i]) ?? null])));
+};
 export const read: RequestHandler = async (req, res) => {
   const doc = await state.findOne({ _id: stateId(req) });
   res.json(doc?.value ?? null);
