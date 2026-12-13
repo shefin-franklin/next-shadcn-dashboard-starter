@@ -2,7 +2,7 @@ import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { MongoServerError } from 'mongodb';
 import { verifications } from '../config/database.ts';
 import { token } from '../utils/crypto.ts';
-import { sendVerification, type mailtrapConfig } from './mailtrap.ts';
+import { MailDeliveryError, sendVerification, type mailtrapConfig } from './mailtrap.ts';
 
 const key = process.env.JWT_SECRET || token();
 function signature(email: string, nonce: string, code: string) {
@@ -39,7 +39,11 @@ export async function issueCode(
   try {
     await sendVerification(mail, email, code);
     return 'sent';
-  } catch {
+  } catch (error) {
+    console.error(
+      'Mailtrap verification failed',
+      error instanceof MailDeliveryError ? error.status : 'network or response error'
+    );
     await verifications.deleteOne({ _id: email, nonce });
     return 'failed';
   }

@@ -2,13 +2,21 @@ import { z } from 'zod';
 
 const sender = z.email();
 export function mailtrapConfig({
-  MAILTRAP_API_TOKEN: token,
-  MAIL_FROM: from,
-  MAILTRAP_INBOX_ID: inbox,
-  APP_ORIGIN: origin
+  MAILTRAP_API_TOKEN,
+  MAIL_FROM,
+  MAILTRAP_INBOX_ID,
+  APP_ORIGIN,
+  NODE_ENV
 }: NodeJS.ProcessEnv) {
+  const token = MAILTRAP_API_TOKEN?.trim().replace(/^Bearer\s+/i, '');
+  const raw = MAIL_FROM?.trim();
+  const from = raw?.match(/^[^<>\r\n]*<([^<>]+)>$/)?.[1]?.trim() ?? raw;
+  const inbox = MAILTRAP_INBOX_ID?.trim();
+  const origin =
+    APP_ORIGIN?.trim() || (NODE_ENV === 'production' ? undefined : 'http://localhost:3000');
   if (
     !token ||
+    !from ||
     !sender.safeParse(from).success ||
     !origin ||
     !URL.canParse(origin) ||
@@ -19,6 +27,7 @@ export function mailtrapConfig({
   if (inbox && !/^\d+$/.test(inbox)) throw Error('MAILTRAP_INBOX_ID must be numeric');
   return {
     token,
+    sandbox: !!inbox,
     from,
     origin,
     url: inbox
@@ -104,18 +113,36 @@ async function sendMessage(
   message: ReturnType<typeof resetMessage>,
   send = fetch
 ) {
-  const response = await send(config.url, {
-    method: 'POST',
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000),
-    headers: { Authorization: 'Bearer ' + config.token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: { email: config.from, name: 'Shefin Dashboard' },
-      to: [{ email }],
-      category,
-      ...message
-    })
+  const payload = JSON.stringify({
+    from: { email: config.from, name: 'Shefin Dashboard' },
+    to: [{ email }],
+    category,
+    ...message
   });
-  if (!response.ok || (await response.json()).success !== true)
-    throw Error('Mailtrap rejected message');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await send(config.url, {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+      headers: { Authorization: 'Bearer ' + config.token, 'Content-Type': 'application/json' },
+      body: payload
+    });
+    // Retry explicit upstream outages once, keeping the same OTP.
+    if (attempt === 0 && [502, 503, 504].includes(response.status)) {
+      await response.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      continue;
+    }
+    if (!response.ok || (await response.json()).success !== true)
+      throw new MailDeliveryError(response.status);
+    return;
+  }
+}
+
+export class MailDeliveryError extends Error {
+  status: number;
+  constructor(status: number) {
+    super('Mailtrap rejected message');
+    this.status = status;
+  }
 }

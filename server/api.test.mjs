@@ -15,6 +15,8 @@ test('accounts, private records, preferences and session revocation', async (t) 
     'data:text/javascript,' +
     encodeURIComponent(`
     globalThis.fetch=async(url,options)=>{
+      if (JSON.parse(options.body).to[0].email === 'rejected@example.org')
+        return Response.json({success:false},{status:403});
       process.send({url,method:options.method,authorized:options.headers.Authorization==='Bearer test-only',body:JSON.parse(options.body)})
       return Response.json({success:true})
     }
@@ -78,6 +80,8 @@ test('accounts, private records, preferences and session revocation', async (t) 
   }
   const codes = client.db().collection('signup_codes');
   await request('auth/signup', 'POST', one, '', 400);
+  await request('auth/request-code', 'POST', { email: 'rejected@example.org' }, '', 503);
+  assert.equal(await codes.findOne({ _id: 'rejected@example.org' }), null);
   const first = await issue(one.email);
   await request('auth/login', 'POST', one, '', 401);
   await request('auth/request-code', 'POST', { email: one.email.toUpperCase() }, '', 429);
@@ -222,4 +226,29 @@ test('Mailtrap sandbox routing and rejected submissions', async () => {
       /Mailtrap rejected/
     );
   }
+});
+
+test('Mailtrap accepts a display sender and retries a temporary outage with the same message', async () => {
+  const settings = {
+    MAILTRAP_API_TOKEN: ' Bearer test-only ',
+    MAIL_FROM: 'Shefin Dashboard <support@example.org>',
+    MAILTRAP_INBOX_ID: '  '
+  };
+  assert.equal(mailtrapConfig({ ...settings, NODE_ENV: 'production' }), null);
+  assert.equal(mailtrapConfig({ ...settings, MAILTRAP_API_TOKEN: '' }), null);
+  const config = mailtrapConfig(settings);
+  assert.equal(config.sandbox, false);
+  assert.equal(config.origin, 'http://localhost:3000');
+  const attempts = [];
+  await sendReset(config, 'user@example.org', 'test', async (url, options) => {
+    assert.equal(url, 'https://send.api.mailtrap.io/api/send');
+    assert.equal(options.headers.Authorization, 'Bearer test-only');
+    assert.equal(JSON.parse(options.body).from.email, 'support@example.org');
+    attempts.push(options.body);
+    return attempts.length === 1
+      ? new Response(null, { status: 503 })
+      : Response.json({ success: true });
+  });
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0], attempts[1]);
 });

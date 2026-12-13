@@ -60,6 +60,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
     login = mode === 'login',
     change = mode === 'password';
   const [address, setAddress] = useState('');
+  const [sandbox, setSandbox] = useState(false);
   const [code, setCode] = useState('');
   const [seconds, setSeconds] = useState(0);
   const verifying = register && !!address;
@@ -80,15 +81,16 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
       });
-      const result = await response.json();
-      if (!response.ok && !result.cooldown) {
+      const result = await response.json().catch(() => ({}));
+      if ((!response.ok || result.ok !== true) && !result.cooldown) {
         fail(result.error || 'Unable to send your code.');
         return;
       }
+      setSandbox(result.sandbox === true);
       setAddress(email);
       setSeconds(60);
       if (response.ok) setCode('');
-      if (result.cooldown) inform(result.error);
+      if (result.cooldown) inform('Use the most recent code or wait a minute to resend.');
       else if (verifying) inform('New code sent. Use the latest email.');
     } catch {
       fail('Unable to connect. Please try again.');
@@ -103,7 +105,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
     const data = Object.fromEntries(new FormData(form));
     fail('');
     inform('');
-    if (requesting) return requestCode(String(data.email).trim());
+
     if (verifying) {
       data.email = address;
       data.code = code;
@@ -111,6 +113,13 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
     if (data.confirm !== undefined && data.password !== data.confirm) {
       fail('The passwords do not match.');
       return;
+    }
+    if (requesting) {
+      if (String(data.name).trim().length < 2) {
+        fail('Enter at least two characters for your name.');
+        return;
+      }
+      return requestCode(String(data.email).trim());
     }
     delete data.confirm;
     if (mode === 'reset') data.code = window.location.hash.slice(1);
@@ -150,11 +159,14 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
           <IconCommand size={25} aria-hidden />
         </div>
       )}
-      <h1>{verifying ? 'Check your email' : title}</h1>
+      <h1>{verifying ? 'Verify your email' : title}</h1>
       {verifying ? (
         <>
           <p className='wrap-anywhere'>
-            Enter the code sent to <strong>{address}</strong>. It expires in 10 minutes.
+            {sandbox
+              ? 'Open the Mailtrap sandbox to find the code for '
+              : 'Enter the code sent to '}
+            <strong>{address}</strong>. It expires in 10 minutes.
           </p>
           <InputOTP
             key={address}
@@ -186,7 +198,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
                 inform('');
               }}
             >
-              Change email
+              Edit details
             </button>
             <button
               type='button'
@@ -201,56 +213,58 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
       ) : (
         <p>{description}</p>
       )}
-      {verifying && (
-        <Field
-          label='Full name'
-          name='name'
-          autoComplete='name'
-          minLength={2}
-          maxLength={50}
-          placeholder='Alex Morgan'
-        />
-      )}
-      {(requesting || login || mode === 'forgot') && (
-        <Field
-          label='Email address'
-          name='email'
-          type='email'
-          autoComplete='email'
-          maxLength={254}
-          placeholder='you@example.com'
-        />
-      )}
-      {change && (
-        <Field
-          label='Current password'
-          name='current'
-          type='password'
-          autoComplete='current-password'
-        />
-      )}
-      {!requesting && mode !== 'forgot' && (
-        <Field
-          label={login || register ? 'Password' : 'New password'}
-          name='password'
-          type='password'
-          recovery={login}
-          autoComplete={login ? 'current-password' : 'new-password'}
-          minLength={12}
-          maxLength={128}
-          placeholder={login ? 'Enter your password' : 'At least 12 characters'}
-        />
-      )}
-      {!requesting && !login && mode !== 'forgot' && (
-        <Field
-          label='Confirm password'
-          name='confirm'
-          type='password'
-          autoComplete='new-password'
-          maxLength={128}
-          placeholder='Repeat your password'
-        />
-      )}
+      <fieldset hidden={verifying} disabled={busy} className='min-w-0'>
+        {register && (
+          <Field
+            label='Full name'
+            name='name'
+            autoComplete='name'
+            minLength={2}
+            maxLength={50}
+            placeholder='Alex Morgan'
+          />
+        )}
+        {(register || login || mode === 'forgot') && (
+          <Field
+            label='Email address'
+            name='email'
+            type='email'
+            autoComplete='email'
+            maxLength={254}
+            placeholder='you@example.com'
+          />
+        )}
+        {change && (
+          <Field
+            label='Current password'
+            name='current'
+            type='password'
+            autoComplete='current-password'
+          />
+        )}
+        {mode !== 'forgot' && (
+          <Field
+            label={login || register ? 'Password' : 'New password'}
+            name='password'
+            type='password'
+            recovery={login}
+            autoComplete={login ? 'current-password' : 'new-password'}
+            minLength={12}
+            maxLength={128}
+            placeholder={login ? 'Enter your password' : 'At least 12 characters'}
+          />
+        )}
+        {!login && mode !== 'forgot' && (
+          <Field
+            label='Confirm password'
+            name='confirm'
+            type='password'
+            autoComplete='new-password'
+            maxLength={128}
+            placeholder='Repeat your password'
+          />
+        )}
+      </fieldset>
       {error && <div role='alert'>{error}</div>}
       {notice && <div role='status'>{notice}</div>}
       <button

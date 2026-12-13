@@ -10,6 +10,12 @@ import { credentials, derive, token, digest } from '../utils/crypto.ts';
 import { email, password, login as loginInput } from '../schemas/input.ts';
 import { consumeCode, issueCode } from '../services/verification.ts';
 const mail = mailtrapConfig(process.env);
+if (!mail)
+  console.error(
+    'Email unavailable. Check MAILTRAP_API_TOKEN, MAIL_FROM and APP_ORIGIN on the API server.'
+  );
+else if (mail.sandbox)
+  console.warn('Mailtrap sandbox enabled. Remove MAILTRAP_INBOX_ID for live delivery.');
 export const requestCode: RequestHandler = async (req, res) => {
   const id = email.parse(req.body?.email);
   if (!mail)
@@ -22,10 +28,11 @@ export const requestCode: RequestHandler = async (req, res) => {
     return res.status(503).json({ error: 'Could not send your code. Please try again.' });
   if (status === 'cooldown')
     return res.status(429).json({
+      sandbox: mail.sandbox,
       cooldown: true,
       error: 'A code was sent recently. Check your inbox or wait a minute.'
     });
-  res.json({ ok: true });
+  res.json({ ok: true, ...(mail.sandbox && { sandbox: true }) });
 };
 export const signup: RequestHandler = async (req, res) => {
   const input = loginInput

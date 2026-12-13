@@ -18,6 +18,10 @@ In development, use `docker compose up -d --wait` and `bun run dev`. Stop MongoD
 
 ## Mailtrap
 
+For real inbox delivery on Render, configure the **API service** with `MAILTRAP_API_TOKEN`, `MAIL_FROM` and `APP_ORIGIN`. Remove `MAILTRAP_INBOX_ID` and restart the service. The sign-up screen asks for details first and sends only the email address when requesting a code.
+
+Check API logs for configuration warnings or a Mailtrap HTTP status. For 401 or 403 check the sending token and its domain permissions. For 422 check the sender and recipient addresses. For 429 wait for the provider limit to reset. After a successful submission check Mailtrap Email Logs for bounces or suppression. Acceptance does not guarantee delivery.
+
 For sandbox testing set `MAILTRAP_INBOX_ID` to your numeric inbox ID and use a token with access to that inbox. Messages go to the Mailtrap sandbox instead of real recipients. For live delivery omit that variable and use an Email Sending token authorized for the verified domain. Keep click tracking disabled for recovery links to avoid exposing reset tokens to tracking services.
 
 Request a link at `/auth/forgot` with a registered email address. The API gives the same public response whether or not the account exists. Check Mailtrap logs for delivery status. The [HTML preview](password-reset-preview.png) uses a nonfunctional sample link. Edit `server/src/services/mailtrap.ts` to customize the HTML and plain-text content.
