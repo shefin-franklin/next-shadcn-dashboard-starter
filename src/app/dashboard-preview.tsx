@@ -61,7 +61,7 @@ function layout() {
 export function DashboardPreview() {
   const { activeTheme } = useThemeConfig();
   const size = useSyncExternalStore(subscribeToLayout, layout, () => 'compact');
-  const charts = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     // Start the chart drawing on first entry, even when the page opens below the hero.
@@ -72,17 +72,26 @@ export function DashboardPreview() {
       setVisible(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    });
-    observer.observe(charts.current!);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.16) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.16 }
+    );
+    observer.observe(frame.current!);
     return () => observer.disconnect();
   }, []);
   return (
-    <div className={styles.frame} aria-label='Dashboard preview' role='region'>
+    <div
+      ref={frame}
+      className={styles.frame}
+      data-visible={visible}
+      aria-label='Dashboard preview'
+      role='region'
+    >
       <div className={styles.browser}>
         <span aria-hidden>● ● ●</span>
         <Link href='/dashboard/overview'>
@@ -113,7 +122,7 @@ export function DashboardPreview() {
           <div className={styles.body}>
             <div className={styles.welcome}>Welcome back</div>
             <div className={styles.subtitle}>Here’s how your business is doing.</div>
-            <div className={styles.charts} ref={charts}>
+            <div className={styles.charts}>
               {visible && (
                 <>
                   {size === 'compact' ? (
