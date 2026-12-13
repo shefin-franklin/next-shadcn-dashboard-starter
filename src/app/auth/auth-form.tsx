@@ -2,20 +2,11 @@
 import styles from './auth.module.css';
 import { useId, useState, type ComponentProps, type SubmitEvent } from 'react';
 import Link from 'next/link';
-import {
-  IconCommand,
-  IconMail,
-  IconLock,
-  IconUser,
-  IconEye,
-  IconEyeOff,
-  IconArrowRight
-} from '@tabler/icons-react';
-import { Backdrop } from './backdrop';
+import { IconCommand, IconEye, IconEyeOff } from '@tabler/icons-react';
 import { Showcase } from '../showcase';
 const copy = {
-  login: ['Welcome back', 'Sign in to continue to your dashboard.', 'Sign in'],
-  signup: ['Create your account', 'Set up your private workspace.', 'Create account'],
+  login: ['Welcome back', 'Sign in to Shadcn Dashboard.', 'Sign in'],
+  signup: ['Create your account', 'Get started with Shadcn Dashboard.', 'Create account'],
   forgot: ['Forgot your password?', 'Enter your email to request a reset link.', 'Send reset link'],
   reset: ['Choose a password', 'Your other sessions will be signed out.', 'Reset password'],
   password: [
@@ -29,7 +20,6 @@ function Field({ label, recovery, type = 'text', ...props }: FieldProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const secret = type === 'password';
-  const Icon = secret ? IconLock : type === 'email' ? IconMail : IconUser;
   return (
     <div className={styles.field}>
       <div className={styles.row}>
@@ -37,7 +27,6 @@ function Field({ label, recovery, type = 'text', ...props }: FieldProps) {
         {recovery && <Link href='/auth/forgot'>Forgot password?</Link>}
       </div>
       <div className={styles.control}>
-        <Icon size={17} stroke={1.6} aria-hidden />
         <input {...props} id={id} required type={secret && visible ? 'text' : type} />
         {secret && (
           <button
@@ -166,7 +155,6 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
       {notice && <div role='status'>{notice}</div>}
       <button className={styles.submit} disabled={busy}>
         {busy ? 'Please wait…' : action}
-        <IconArrowRight size={17} />
       </button>
       {!change && (
         <p className={styles.switch}>
@@ -181,10 +169,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
   if (change) return form;
   return (
     <Showcase auth>
-      <main className={styles.shell}>
-        <Backdrop />
-        {form}
-      </main>
+      <main className={styles.shell}>{form}</main>
     </Showcase>
   );
 }

@@ -3,69 +3,15 @@
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: calc(100dvh - 64px);
-  padding: 24px 16px 56px;
-}
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  color: color-mix(in srgb, var(--accent) 80%, #dbac79);
-  background:
-    radial-gradient(ellipse 34% 28% at 14% 48%, currentColor, transparent),
-    radial-gradient(ellipse 34% 28% at 86% 56%, currentColor, transparent);
-  background-color: var(--bg);
-  background-blend-mode: soft-light;
-}
-.backdrop svg {
-  width: 100%;
-  height: 100%;
-  opacity: 0.72;
-}
-.wave,
-.echo {
-  transform-origin: center;
-}
-.echo {
-  opacity: 0.36;
-}
-@keyframes drift {
-  from {
-    transform: translateY(-5%) skewY(-5deg) scaleY(0.86);
-  }
-  to {
-    transform: translateY(5%) skewY(6deg) scaleY(1.2);
-  }
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
+  padding: 28px 24px 72px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wave {
-    animation: drift 10s ease-in-out infinite alternate;
-  }
-  .echo {
-    animation: drift 14s -8s ease-in-out infinite alternate-reverse;
-  }
-  .shell .form {
-    animation: reveal 0.52s ease-out;
-  }
   .control,
   .submit {
     transition:
-      background-color 0.2s,
-      box-shadow 0.2s,
-      border-color 0.2s;
-  }
-  .submit svg {
-    transition: transform 0.2s;
-  }
-  .submit:hover svg {
-    transform: translateX(3px);
+      background-color 0.18s,
+      border-color 0.18s,
+      box-shadow 0.18s;
   }
 }
 .form {
@@ -78,41 +24,26 @@
   font-weight: 500;
 }
 .shell .form {
-  max-width: 432px;
-  padding: 32px 36px 26px;
-  border-radius: 22px;
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--panel) 97%, var(--ink)),
-    var(--panel) 44%,
-    var(--bg)
-  );
-  box-shadow:
-    inset 0 1px 0 #ffffff0f,
-    0 24px 80px #0007;
-  border: 1px solid #ffffff20;
+  max-width: 360px;
 }
 .mark {
-  width: 46px;
-  height: 46px;
   display: grid;
   place-items: center;
-  margin: 0 auto 18px;
-  border-radius: 14px;
+  margin: 0 auto 20px;
+  width: 42px;
+  height: 42px;
   background: var(--accent);
   color: var(--bg);
-  box-shadow:
-    0 0 0 5px #ffffff08,
-    0 6px 28px #0004;
+  border-radius: 11px;
 }
 .shell .form h1 {
-  font-size: clamp(26px, 4vw, 32px);
+  font-size: clamp(26px, 4vw, 30px);
   line-height: 1.15;
   text-align: center;
 }
 .shell .form p {
   text-align: center;
-  margin: 8px 0 24px;
+  margin: 6px 0 28px;
   font-size: 15px;
 }
 .field {
@@ -149,7 +80,7 @@
 }
 .shell .control {
   border-color: #ffffff21;
-  background: color-mix(in srgb, var(--bg) 92%, black);
+  background: var(--panel);
 }
 .control svg {
   color: var(--sub, var(--muted-foreground));
@@ -205,13 +136,13 @@
   cursor: wait;
 }
 .shell .form .switch {
-  border-top: 1px solid var(--line);
-  padding-top: 19px;
   margin: 24px 0 0;
   font-size: 14px;
 }
 .switch a {
   color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .form [role] {
   margin-top: 14px;
@@ -219,47 +150,22 @@
 .form [role='alert'] {
   color: #f58f85;
 }
-@media (max-width: 1023px) {
-  .shell {
-    padding-bottom: 76px;
-  }
-}
 @media (max-width: 639px) {
-  .shell .form {
-    padding: 24px 20px;
-  }
   .control input {
     font-size: 16px;
   }
-  .backdrop svg {
-    width: 135dvh;
-    height: 165vw;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(72deg);
-  }
 }
-@media (max-height: 800px) {
+@media (max-height: 740px) {
   .shell {
-    padding-top: 14px;
-  }
-  .shell .form {
-    padding-block: 22px;
+    padding-block: 16px 28px;
   }
   .field {
     margin-top: 12px;
   }
-  .shell .form p {
-    margin-bottom: 16px;
-  }
-  .shell .form .switch {
-    margin-top: 18px;
-    padding-top: 14px;
-  }
   .mark {
-    margin-bottom: 14px;
-    width: 40px;
-    height: 40px;
+    margin-bottom: 12px;
+  }
+  .shell .form p {
+    margin-bottom: 18px;
   }
 }

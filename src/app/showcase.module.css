@@ -566,11 +566,9 @@
 }
 @keyframes unfold {
   from {
-    opacity: 0;
-    transform: translateY(48px) perspective(2200px) scale(0.95) rotateX(18deg);
+    transform: translateY(14px) perspective(1800px) scale(0.86) rotateX(28deg);
   }
   to {
-    opacity: 1;
     transform: translateY(0) perspective(2200px) scale(1) rotateX(0);
   }
 }
@@ -589,7 +587,25 @@
 
   .showcase .preview {
     transform-origin: center top;
-    animation: unfold 850ms 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation:
+      arrive 900ms 200ms ease-out backwards,
+      unfold 1250ms 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .showcase .preview {
+      animation-name: arrive, unfold;
+      animation-duration: 900ms, auto;
+      animation-delay: 200ms, 0s;
+      animation-fill-mode: backwards, both;
+      animation-timing-function: ease-out, linear;
+      animation-timeline: auto, view();
+      animation-range:
+        normal,
+        entry 0% entry 85%;
+    }
+  }
+  .showcase .orbit {
+    transition: transform 500ms ease-out;
   }
   .showcase .orbit i {
     --phase: -1.3s;
@@ -927,33 +943,56 @@
   }
 }
 
+.showcase[data-auth='true'] header {
+  background: transparent;
+  animation: none;
+  position: relative;
+}
+.showcase[data-auth='true'] .palette {
+  position: absolute;
+  top: 14px;
+  right: max(16px, calc(50% - 35rem));
+  padding: 7px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sub);
+  z-index: 11;
+}
+.showcase .back {
+  color: var(--sub);
+  font-weight: 400;
+}
 .cursorLight {
   position: fixed;
   pointer-events: none;
   z-index: -1;
-  top: -340px;
-  left: -340px;
-  width: 680px;
-  height: 680px;
+  top: -240px;
+  left: -360px;
+  width: 720px;
+  height: 480px;
   opacity: 0;
   background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent) 10%, transparent),
-    transparent 70%
+    ellipse closest-side,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent
   );
 }
-.cursorLight::before {
+.cursorLight::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(var(--accent) 1px, transparent 1.2px) center / 20px 20px;
-  opacity: 0.19;
-  mask-image: radial-gradient(circle, black, transparent 61%);
+  inset: 12% 8%;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    transparent
+  );
+  transform: rotate(-32deg) scaleY(0.45);
 }
 @media (prefers-reduced-motion: no-preference) {
   .cursorLight {
     transition:
-      transform 220ms ease-out,
+      transform 380ms ease-out,
       opacity 300ms;
   }
 }

@@ -107,6 +107,7 @@ function CursorLight() {
   const light = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = light.current!;
+    const orbit = el.parentElement?.querySelector<HTMLElement>(`.${styles.orbit}`);
     const media = window.matchMedia(
       '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
     );
@@ -114,9 +115,15 @@ function CursorLight() {
       if (!media.matches || event.pointerType === 'touch') return;
       el.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       el.style.opacity = '1';
+      if (orbit && window.scrollY < window.innerHeight) {
+        const x = (event.clientX / window.innerWidth - 0.5) * 32;
+        const y = (event.clientY / window.innerHeight - 0.5) * 24;
+        orbit.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
     }
     function hide() {
       el.style.opacity = '0';
+      orbit?.style.removeProperty('transform');
     }
     window.addEventListener('pointermove', move);
     document.documentElement.addEventListener('pointerleave', hide);
@@ -135,11 +142,17 @@ function CursorLight() {
 export function Showcase({ children, auth = false }: { children: ReactNode; auth?: boolean }) {
   const [palette, set] = useState('zen');
   return (
-    <div className={styles.showcase} data-palette={palette}>
+    <div className={styles.showcase} data-palette={palette} data-auth={auth}>
       {!auth && <CursorLight />}
       <header>
         <div className={styles.wrap}>
-          <Brand />
+          {auth ? (
+            <Link className={styles.back} href='/'>
+              ← Back to home
+            </Link>
+          ) : (
+            <Brand />
+          )}
           {!auth && (
             <nav>
               <a href='#features'>Features</a>
@@ -147,30 +160,26 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
               <a href='#faq'>FAQ</a>
             </nav>
           )}
-          <div className={styles.links}>
-            {auth ? (
-              <Link href='/'>← Home</Link>
-            ) : (
-              <>
-                <a
-                  className={styles['outline-btn']}
-                  href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
-                >
-                  <IconBrandGithub size={16} /> GitHub{' '}
-                  <span className={styles.stars}>
-                    <IconStar size={16} />
-                    7.4K
-                  </span>
-                </a>
-                <Link className={styles.signIn} href='/auth/sign-in'>
-                  Sign in
-                </Link>
-                <Link className={styles.solid} href='/dashboard/overview'>
-                  Live demo <IconArrowRight size={17} />
-                </Link>
-              </>
-            )}
-          </div>
+          {!auth && (
+            <div className={styles.links}>
+              <a
+                className={styles['outline-btn']}
+                href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
+              >
+                <IconBrandGithub size={16} /> GitHub{' '}
+                <span className={styles.stars}>
+                  <IconStar size={16} />
+                  7.4K
+                </span>
+              </a>
+              <Link className={styles.signIn} href='/auth/sign-in'>
+                Sign in
+              </Link>
+              <Link className={styles.solid} href='/dashboard/overview'>
+                Live demo <IconArrowRight size={17} />
+              </Link>
+            </div>
+          )}
         </div>
       </header>
       {children}
