@@ -12,12 +12,16 @@ import {
 import { SettingsFormActions } from './settings-form-actions';
 import { SettingsSection } from './settings-section';
 
-export function NotificationSettings() {
+export function NotificationSettings({ initial }: { initial: typeof defaultNotifications }) {
   const form = useAppForm({
-    defaultValues: defaultNotifications,
+    defaultValues: initial,
     validators: { onSubmit: notificationsSchema },
     onSubmit: async ({ value, formApi }) => {
-      const saved = await saveSettings(value);
+      const saved = await saveSettings('preferences', value).catch(() => null);
+      if (!saved) {
+        toast.error('Unable to save settings');
+        return;
+      }
       formApi.reset(saved);
       toast.success('Notification preferences saved');
     }

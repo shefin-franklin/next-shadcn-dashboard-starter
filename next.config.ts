@@ -3,22 +3,22 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 
 // Define the base Next.js configuration
 const baseConfig: NextConfig = {
+  devIndicators: false,
+  agentRules: false,
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://127.0.0.1:' + (process.env.API_PORT || 4000) + '/api/:path*'
+      }
+    ];
+  },
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'api.slingacademy.com',
-        port: ''
-      },
-      {
-        protocol: 'https',
-        hostname: 'img.clerk.com',
-        port: ''
-      },
-      {
-        protocol: 'https',
-        hostname: 'clerk.com',
         port: ''
       }
     ]

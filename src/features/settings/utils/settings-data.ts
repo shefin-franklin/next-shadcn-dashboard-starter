@@ -1,9 +1,5 @@
 import * as z from 'zod';
 
-// Demo settings. The forms start from these values and "save" with a short delay and a toast.
-// To persist for real, swap saveSettings() for your API call (see features/products/api for the
-// data layer pattern this kit uses).
-
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(50),
   username: z
@@ -13,6 +9,11 @@ export const profileSchema = z.object({
     .max(24, 'Username must be at most 24 characters.')
     .regex(/^[a-z0-9_]+$/, 'Use lowercase letters, numbers and underscores only.'),
   email: z.email('Enter a valid email address.'),
+  photo: z
+    .string()
+    .max(700000)
+    .regex(/^data:image\/(webp|png);base64,[A-Za-z0-9+/]+=*$/)
+    .optional(),
   bio: z.string().max(160, 'Bio must be at most 160 characters.'),
   website: z.union([z.literal(''), z.url('Enter a full URL, starting with https://')])
 });
@@ -104,7 +105,12 @@ export const NOTIFY_ABOUT = [
   { value: 'none', label: 'Nothing' }
 ];
 
-/** Stand-in for a real API call. */
-export function saveSettings<T>(values: T): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(values), 600));
+export async function saveSettings<T>(key: string, values: T): Promise<T> {
+  const res = await fetch('/api/state/' + key, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(values)
+  });
+  if (!res.ok) throw Error('Unable to save');
+  return res.json();
 }

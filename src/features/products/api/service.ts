@@ -1,13 +1,4 @@
-// ============================================================
-// Product Service: browser-side API calls
-// ============================================================
-// Calls this app's route handlers (src/app/api/products/), the same way
-// TanStack's Next.js example calls /api/todos (services/todos/api.ts).
-// The requests are same-origin, so the auth cookie goes along and no token
-// code is needed here. You don't change this file to connect a backend:
-// edit data.ts instead.
-// ============================================================
-
+// Browser requests use the same-origin Express API.
 import { apiClient, toSearchParams } from '@/lib/api-client';
 import type {
   ProductFilters,

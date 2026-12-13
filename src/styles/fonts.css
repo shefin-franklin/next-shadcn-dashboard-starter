@@ -1,0 +1,35 @@
+@import '@fontsource-variable/geist/index.css';
+@import '@fontsource-variable/geist-mono/index.css';
+@import '@fontsource-variable/google-sans-flex/index.css';
+@import '@fontsource-variable/source-code-pro/index.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/noto-sans-mono/index.css';
+@import '@fontsource-variable/mulish/index.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource/architects-daughter/index.css';
+@import '@fontsource-variable/dm-sans/index.css';
+@import '@fontsource-variable/fira-code/index.css';
+@import '@fontsource-variable/outfit/index.css';
+@import '@fontsource/space-mono/index.css';
+@import '@fontsource/space-mono/700.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource-variable/merriweather/index.css';
+@import '@fontsource-variable/playfair-display/index.css';
+.dashboard-fonts {
+  --font-sans: 'Geist Variable';
+  --font-mono: 'Geist Mono Variable';
+  --font-google-sans-flex: 'Google Sans Flex Variable';
+  --font-source-code-pro: 'Source Code Pro Variable';
+  --font-instrument: 'Instrument Sans Variable';
+  --font-noto-mono: 'Noto Sans Mono Variable';
+  --font-mullish: 'Mulish Variable';
+  --font-inter: 'Inter Variable';
+  --font-architects-daughter: 'Architects Daughter';
+  --font-dm-sans: 'DM Sans Variable';
+  --font-fira-code: 'Fira Code Variable';
+  --font-outfit: 'Outfit Variable';
+  --font-space-mono: 'Space Mono';
+  --font-jetbrains-mono: 'JetBrains Mono Variable';
+  --font-merriweather: 'Merriweather Variable';
+  --font-playfair-display: 'Playfair Display Variable';
+}

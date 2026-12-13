@@ -1,6 +1,7 @@
 'use client';
+import { thumbnail } from '@/lib/thumbnail';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -29,12 +30,17 @@ function initials(name: string) {
   );
 }
 
-export function ProfileSettings() {
+export function ProfileSettings({ initial }: { initial: typeof defaultProfile }) {
+  const [photo, setPhoto] = useState(initial.photo);
   const form = useAppForm({
-    defaultValues: defaultProfile,
+    defaultValues: initial,
     validators: { onSubmit: profileSchema },
     onSubmit: async ({ value, formApi }) => {
-      const saved = await saveSettings(value);
+      const saved = await saveSettings('profile', { ...value, photo }).catch(() => null);
+      if (!saved) {
+        toast.error('Unable to save settings');
+        return;
+      }
       formApi.reset(saved);
       toast.success('Profile updated');
     }
@@ -43,7 +49,7 @@ export function ProfileSettings() {
   return (
     <SettingsSection title='Profile' description='This is how others will see you on the site.'>
       <form.Subscribe selector={(state) => state.values.name}>
-        {(name) => <AvatarPicker name={name} />}
+        {(name) => <AvatarPicker name={name} preview={photo} setPreview={setPhoto} />}
       </form.Subscribe>
 
       <form
@@ -86,7 +92,8 @@ export function ProfileSettings() {
                 type='email'
                 required
                 autoComplete='email'
-                description='Used for sign-in and account notices. Never shown publicly.'
+                disabled
+                description='Your sign-in email.'
               />
             )}
           />
@@ -121,17 +128,16 @@ export function ProfileSettings() {
   );
 }
 
-/** Local preview only: the picked image never leaves the browser in this demo. */
-function AvatarPicker({ name }: { name: string }) {
+function AvatarPicker({
+  name,
+  preview,
+  setPreview
+}: {
+  name: string;
+  preview?: string;
+  setPreview: (s: string | undefined) => void;
+}) {
   const input = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (preview) URL.revokeObjectURL(preview);
-    };
-  }, [preview]);
-
   return (
     <div className='flex items-center gap-4'>
       <Avatar className='size-16'>
@@ -145,12 +151,14 @@ function AvatarPicker({ name }: { name: string }) {
             Upload photo
           </Button>
           {preview && (
-            <Button type='button' variant='ghost' size='sm' onClick={() => setPreview(null)}>
+            <Button type='button' variant='ghost' size='sm' onClick={() => setPreview(undefined)}>
               Remove
             </Button>
           )}
         </div>
-        <p className='text-muted-foreground text-xs'>PNG or JPG, up to 2 MB.</p>
+        <p className='text-muted-foreground text-xs'>
+          PNG or JPG, up to 2 MB. Save your profile to apply.
+        </p>
       </div>
       <input
         ref={input}
@@ -159,7 +167,7 @@ function AvatarPicker({ name }: { name: string }) {
         className='sr-only'
         tabIndex={-1}
         aria-label='Upload photo'
-        onChange={(e) => {
+        onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
           if (!file) return;
@@ -167,8 +175,11 @@ function AvatarPicker({ name }: { name: string }) {
             toast.error('That image is over 2 MB.');
             return;
           }
-          setPreview(URL.createObjectURL(file));
-          toast.success('Photo updated');
+          try {
+            setPreview(await thumbnail(file, 192));
+          } catch {
+            toast.error('Cannot read this image.');
+          }
         }}
       />
     </div>

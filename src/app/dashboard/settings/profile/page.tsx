@@ -1,4 +1,5 @@
-import { auth } from '@clerk/nextjs/server';
+import { backend } from '@/lib/backend';
+import { defaultProfile, profileSchema } from '@/features/settings/utils/settings-data';
 import { ProfileSettings } from '@/features/settings/components/profile-settings';
 
 export const metadata = {
@@ -6,7 +7,12 @@ export const metadata = {
 };
 
 export default async function Page() {
-  await auth.protect();
-
-  return <ProfileSettings />;
+  const parsed = profileSchema.safeParse(await backend('/state/profile'));
+  const values = parsed.success ? parsed.data : defaultProfile;
+  const me = await backend<{ name: string; email: string }>('/auth/me');
+  const initial = {
+    ...(parsed.success ? values : { name: me.name, bio: '', website: '', username: 'member' }),
+    email: me.email
+  };
+  return <ProfileSettings initial={initial} />;
 }

@@ -1,4 +1,5 @@
-import { auth } from '@clerk/nextjs/server';
+import { backend } from '@/lib/backend';
+import { defaultNotifications, notificationsSchema } from '@/features/settings/utils/settings-data';
 import { NotificationSettings } from '@/features/settings/components/notification-settings';
 
 export const metadata = {
@@ -6,7 +7,8 @@ export const metadata = {
 };
 
 export default async function Page() {
-  await auth.protect();
-
-  return <NotificationSettings />;
+  const parsed = notificationsSchema.safeParse(await backend('/state/preferences'));
+  const values = parsed.success ? parsed.data : defaultNotifications;
+  const initial = values;
+  return <NotificationSettings initial={initial} />;
 }

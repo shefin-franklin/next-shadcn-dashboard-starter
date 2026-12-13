@@ -1,0 +1,164 @@
+import { mailtrapConfig, sendReset } from './mailtrap.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { MongoClient } from 'mongodb';
+import { once } from 'node:events';
+
+test('accounts, private records, preferences and session revocation', async (t) => {
+  const uri = 'mongodb://127.0.0.1:27017/test_' + randomUUID().replaceAll('-', '');
+  const client = await new MongoClient(uri, { serverSelectionTimeoutMS: 4000 }).connect();
+  // Stub the provider in the child process so the integration test never sends email.
+  const mock =
+    'data:text/javascript,' +
+    encodeURIComponent(`
+    globalThis.fetch=async(url,options)=>{
+      process.send({url,method:options.method,authorized:options.headers.Authorization==='Bearer test-only',body:JSON.parse(options.body)})
+      return Response.json({success:true})
+    }
+  `);
+  const origin = 'http://localhost:3000';
+  const api = spawn(process.execPath, ['--import', mock, 'server/api.mjs'], {
+    env: {
+      ...process.env,
+      API_PORT: '4098',
+      MONGODB_URI: uri,
+      NODE_ENV: 'test',
+      APP_ORIGIN: origin,
+      MAIL_FROM: 'support@example.org',
+      MAILTRAP_API_TOKEN: 'test-only',
+      MAILTRAP_INBOX_ID: ''
+    },
+    stdio: ['ignore', 'pipe', 'inherit', 'ipc']
+  });
+  t.after(async () => {
+    api.kill();
+    await client.db().dropDatabase();
+    await client.close();
+  });
+  await Promise.race([
+    once(api.stdout, 'data'),
+    once(api, 'exit').then(() => {
+      throw Error('API failed to start');
+    })
+  ]);
+  const one = { name: 'Alex Test', email: 'alex@example.org', password: randomUUID() };
+  async function request(path, method = 'GET', body, cookie = '', expected = 200) {
+    const res = await fetch('http://127.0.0.1:4098/api/' + path, {
+      method,
+      headers: { origin, cookie, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    assert.equal(res.status, expected, method + ' ' + path);
+    const header = res.headers.get('set-cookie');
+    if (header) assert.match(header, /HttpOnly; SameSite=Lax/i);
+    return { body: await res.json(), cookie: header?.split(';')[0] };
+  }
+  await request('products', 'GET', undefined, '', 401);
+  await request('auth/signup', 'POST', { ...one, password: 'short' }, '', 400);
+  const alice = await request('auth/signup', 'POST', one);
+  assert.equal(alice.body.email, one.email);
+  await request('auth/signup', 'POST', { ...one, email: one.email.toUpperCase() }, '', 409);
+  await request('auth/login', 'POST', { ...one, password: randomUUID() }, '', 401);
+  const other = await request('auth/signup', 'POST', { ...one, email: 'other@example.org' });
+  const session = await request('auth/login', 'POST', one);
+  for (const [resource, data, field] of [
+    [
+      'products',
+      { name: 'Blue phone', price: 25, category: 'Electronics', description: 'An example phone' },
+      'name'
+    ],
+    [
+      'users',
+      {
+        first_name: 'Blue',
+        last_name: 'Smith',
+        role: 'Developer',
+        email: 'test@example.org',
+        phone: '123',
+        status: 'Active'
+      },
+      'first_name'
+    ]
+  ]) {
+    const result = await request(resource, 'POST', data, alice.cookie, 201);
+    const id = result.body[resource.slice(0, -1)].id;
+    const path = resource + '/' + id;
+    const list = await request(resource + '?search=blu&limit=1', 'GET', undefined, session.cookie);
+    assert.equal(list.body[resource][0].id, id);
+    assert.equal(
+      (await request(resource, 'GET', undefined, other.cookie)).body[resource].length,
+      0
+    );
+    await request(path, 'GET', undefined, other.cookie, 404);
+    await request(path, 'PUT', data, other.cookie, 404);
+    await request(path, 'DELETE', undefined, other.cookie, 404);
+    await request(path, 'PUT', { ...data, [field]: 'Updated' }, alice.cookie);
+    assert.equal(
+      (await request(path, 'GET', undefined, session.cookie)).body[resource.slice(0, -1)][field],
+      'Updated'
+    );
+    await request(path, 'DELETE', undefined, alice.cookie);
+    await request(path, 'GET', undefined, session.cookie, 404);
+  }
+  const state = {
+    columns: { backlog: [{ title: 'Test', id: '1', priority: 'low' }], inProgress: [], done: [] }
+  };
+  await request('state/kanban', 'PUT', state, alice.cookie);
+  assert.deepEqual((await request('state/kanban', 'GET', undefined, session.cookie)).body, state);
+  assert.equal((await request('state/kanban', 'GET', undefined, other.cookie)).body, null);
+  const password = randomUUID();
+  const change = await request(
+    'auth/password',
+    'POST',
+    { current: one.password, password },
+    alice.cookie
+  );
+  await request('auth/me', 'GET', undefined, session.cookie, 401);
+  await request('auth/login', 'POST', one, '', 401);
+  await request('auth/login', 'POST', { ...one, password });
+  await request('auth/logout', 'POST', {}, change.cookie);
+  await request('auth/me', 'GET', undefined, change.cookie, 401);
+
+  const active = await request('auth/login', 'POST', { ...one, password });
+  const delivery = once(api, 'message');
+  await request('auth/forgot', 'POST', { email: one.email });
+  const [requestInfo] = await Promise.race([
+    delivery,
+    new Promise((_, reject) => setTimeout(() => reject(Error('No reset mail')), 5000).unref())
+  ]);
+  assert.equal(requestInfo.url, 'https://send.api.mailtrap.io/api/send');
+  assert.equal(requestInfo.authorized, true);
+  assert.equal(requestInfo.method, 'POST');
+  const mail = requestInfo.body;
+  assert.equal(mail.from.email, 'support@example.org');
+  assert.deepEqual(mail.to, [{ email: one.email }]);
+  const code = mail.text.match(/reset#([a-f0-9]{64})/)[1];
+  assert.ok(mail.html.includes('href="' + origin + '/auth/reset#' + code + '"'));
+  assert.match(mail.html, /#141414/);
+  assert.match(mail.html, /15 minutes/);
+  const reset = { code, password: randomUUID() };
+  await request('auth/reset', 'POST', reset);
+  await request('auth/reset', 'POST', reset, '', 400);
+  await request('auth/me', 'GET', undefined, active.cookie, 401);
+  await request('auth/login', 'POST', { ...one, password: reset.password });
+});
+
+test('Mailtrap sandbox routing and rejected submissions', async () => {
+  const config = mailtrapConfig({
+    APP_ORIGIN: 'https://example.org',
+    MAIL_FROM: 'support@example.org',
+    MAILTRAP_API_TOKEN: 'test-only',
+    MAILTRAP_INBOX_ID: '123'
+  });
+  assert.equal(config.url, 'https://sandbox.api.mailtrap.io/api/send/123');
+  for (const status of [200, 401, 429]) {
+    await assert.rejects(
+      sendReset(config, 'user@example.org', 'test', async () =>
+        Response.json({ success: false }, { status })
+      ),
+      /Mailtrap rejected/
+    );
+  }
+});

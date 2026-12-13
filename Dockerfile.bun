@@ -28,9 +28,6 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Build-time env vars — override these with --build-arg or in compose.yml
-ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-ARG NEXT_PUBLIC_CLERK_SIGN_IN_URL=/auth/sign-in
-ARG NEXT_PUBLIC_CLERK_SIGN_UP_URL=/auth/sign-up
 ARG NEXT_PUBLIC_SENTRY_DISABLED=true
 
 ENV BUILD_STANDALONE=true
@@ -41,7 +38,7 @@ RUN bun run build
 # Stage 3: Production runner
 # ============================================
 
-FROM oven/bun:1 AS runner
+FROM node:22-slim AS runner
 
 WORKDIR /app
 
@@ -51,18 +48,18 @@ ENV HOSTNAME="0.0.0.0"
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Copy public assets
-COPY --from=builder --chown=bun:bun /app/public ./public
+COPY --from=builder --chown=node:node /app/public ./public
 
 # Create .next dir with correct permissions for prerender cache
-RUN mkdir .next && chown bun:bun .next
+RUN mkdir .next && chown node:node .next
 
 # Copy standalone output and static files
-COPY --from=builder --chown=bun:bun /app/.next/standalone ./
-COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
-# Run as non-root user
-USER bun
+COPY --from=builder /app/server ./server
+COPY --from=dependencies /app/node_modules ./node_modules
 
+USER node
 EXPOSE 3000
-
-CMD ["bun", "server.js"]
+CMD ["node", "node_modules/.bin/concurrently", "-k", "node server/api.mjs", "node server.js"]

@@ -28,6 +28,7 @@ export type ProductByIdResponse = {
 export type ProductMutationPayload = {
   name: string;
   category: string;
+  photo_url?: string;
   price: number;
   description: string;
 };

@@ -19,9 +19,9 @@ import {
 const MAX_VISIBLE = 5;
 
 const actionRoutes: Record<string, string> = {
-  view: '/dashboard/workspaces',
+  view: '/dashboard/overview',
   'view-product': '/dashboard/product',
-  billing: '/dashboard/billing',
+  billing: '/dashboard/overview',
   open: '/dashboard/kanban',
   'open-chat': '/dashboard/chat'
 };

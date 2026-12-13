@@ -1,4 +1,5 @@
 'use client';
+import { thumbnail } from '@/lib/thumbnail';
 
 import { Button } from '@/components/ui/button';
 import { LoadingButton } from '@/components/ui/loading-button';
@@ -59,8 +60,18 @@ export default function ProductForm({
     validators: {
       onSubmit: productSchema
     },
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
+      let photo_url;
+      if (value.image?.[0]) {
+        try {
+          photo_url = await thumbnail(value.image[0]);
+        } catch {
+          toast.error('Unable to read that image.');
+          return;
+        }
+      }
       const payload = {
+        photo_url,
         name: value.name,
         category: value.category,
         price: value.price!,
@@ -98,7 +109,7 @@ export default function ProductForm({
                   label='Product Image'
                   description='Upload a product image'
                   maxSize={5 * 1024 * 1024}
-                  maxFiles={4}
+                  maxFiles={1}
                 />
               )}
             />
