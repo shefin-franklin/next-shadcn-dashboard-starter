@@ -1,8 +1,6 @@
 import { repo } from './repository';
 import styles from './showcase.module.css';
-import { OverviewSummary } from '@/features/overview/components/overview-summary';
-import { AreaGraph } from '@/features/overview/components/area-graph';
-import { IconArrowUpRight } from '@tabler/icons-react';
+import { DashboardPreview } from './dashboard-preview';
 import Link from 'next/link';
 import {
   IconAdjustmentsHorizontal,
@@ -134,17 +132,7 @@ export default function Page() {
           <Actions />
         </div>
         <div className={styles.wrap}>
-          <div className={styles.preview}>
-            <div className={styles.previewBar}>
-              <span>
-                <IconLayoutDashboard size={18} /> Dashboard overview
-              </span>
-              <Link href='/dashboard/overview'>
-                Open dashboard <IconArrowUpRight size={16} />
-              </Link>
-            </div>
-            <OverviewSummary revenue={<AreaGraph />} />
-          </div>
+          <DashboardPreview />
         </div>
         <section id='features'>
           <div className={styles.wrap}>
