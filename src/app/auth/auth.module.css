@@ -32,8 +32,8 @@
   margin: 0 auto 20px;
   width: 42px;
   height: 42px;
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--primary-foreground);
   border-radius: 11px;
 }
 .shell .form h1 {
@@ -63,7 +63,7 @@
 }
 .row a {
   font-size: 13px;
-  color: var(--accent);
+  color: var(--primary);
 }
 .form a:hover {
   text-decoration: underline;
@@ -79,7 +79,7 @@
   background: var(--bg, var(--background));
 }
 .shell .control {
-  border-color: #ffffff21;
+  border-color: var(--input);
   background: var(--panel);
 }
 .control svg {
@@ -102,8 +102,8 @@
   box-shadow: 0 0 0 3px #8882;
 }
 .shell .control:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
 }
 .control button {
   display: grid;
@@ -128,8 +128,8 @@
   cursor: pointer;
 }
 .shell .submit {
-  color: var(--bg);
-  background: var(--accent);
+  color: var(--primary-foreground);
+  background: var(--primary);
 }
 .submit:disabled {
   opacity: 0.6;

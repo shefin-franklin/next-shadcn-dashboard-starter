@@ -20,12 +20,11 @@
 }
 
 .showcase {
-  --bg: #141414;
-  --panel: #1d1d1d;
-  --line: #ffffff14;
-  --ink: #e8e4dc;
-  --sub: #a19b94;
-  --accent: #d2cfc3;
+  --bg: var(--background);
+  --panel: var(--card);
+  --line: var(--border);
+  --ink: var(--foreground);
+  --sub: var(--muted-foreground);
   background: var(--bg);
   color: var(--ink);
   min-height: 100dvh;
@@ -34,17 +33,29 @@
   letter-spacing: normal;
   color-scheme: dark;
 }
-.showcase[data-palette='mint'] {
-  --bg: #101917;
-  --panel: #192522;
-  --accent: #9ce0bd;
-  --sub: #a7bcb0;
+.showcase[data-mode='light'] {
+  color-scheme: light;
 }
-.showcase[data-palette='violet'] {
-  --bg: #171420;
-  --panel: #211e2d;
-  --accent: #cbb8ff;
-  --sub: #b5aaca;
+.showcase:not([data-theme='zen']) {
+  font-family: var(--font-sans);
+}
+.showcase[data-theme='supabase'] {
+  font-family: var(--font-outfit), sans-serif;
+}
+.showcase[data-theme='vercel'] {
+  font-family: 'Geist Variable', sans-serif;
+}
+.showcase[data-theme='mono'] {
+  font-family: 'Geist Mono Variable', monospace;
+}
+.showcase[data-mode='light'] .preview img {
+  filter: invert(1) hue-rotate(180deg);
+}
+.showcase[data-mode='light'] .preview code {
+  background: var(--bg);
+}
+.showcase[data-mode='light'] .orbit i:nth-child(2) {
+  color: var(--ink);
 }
 .showcase .wrap {
   width: min(70rem, 100% - 2rem);
@@ -78,8 +89,8 @@
 }
 .showcase .brand b,
 .showcase .solid {
-  background: var(--accent);
-  color: #222;
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 .showcase .brand b {
   display: grid;
@@ -115,8 +126,8 @@
   background-color: color-mix(in srgb, var(--panel) 97%, var(--ink));
 }
 .showcase .actions .outline-btn:hover {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--panel));
-  color: #fff;
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--panel));
+  color: var(--ink);
 }
 .showcase .actions {
   justify-content: center;
@@ -157,7 +168,7 @@
   inset: 40% 0 0;
   background: radial-gradient(
     ellipse 55% 65% at 50% 105%,
-    color-mix(in srgb, var(--accent) 13%, transparent),
+    color-mix(in srgb, var(--primary) 13%, transparent),
     transparent
   );
   z-index: -2;
@@ -643,7 +654,7 @@
   }
   .showcase .tags span:hover {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 28%, transparent);
   }
   .showcase details[open] p {
     animation: arrive 240ms ease-out;
@@ -974,7 +985,7 @@
   opacity: 0;
   background: radial-gradient(
     ellipse closest-side,
-    color-mix(in srgb, var(--accent) 12%, transparent),
+    color-mix(in srgb, var(--primary) 12%, transparent),
     transparent
   );
 }
@@ -984,7 +995,7 @@
   inset: 12% 8%;
   background: radial-gradient(
     ellipse closest-side,
-    color-mix(in srgb, var(--accent) 10%, transparent),
+    color-mix(in srgb, var(--primary) 10%, transparent),
     transparent
   );
   transform: rotate(-32deg) scaleY(0.45);
@@ -994,5 +1005,119 @@
     transition:
       transform 380ms ease-out,
       opacity 300ms;
+  }
+}
+.showcase .picker {
+  position: fixed;
+  inset: 50% 76px auto auto;
+  translate: 0 -50%;
+  margin: 0;
+  padding: 16px;
+  width: min(290px, 100vw - 24px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 42px #0003;
+  font-size: 12px;
+}
+.picker strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.showcase .picker p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0 22px;
+}
+.choices,
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.picker button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  border-radius: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.showcase .picker button:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  filter: none;
+}
+.choices button {
+  border: 1px solid var(--line);
+}
+.choices span {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 1px solid #ffffff29;
+}
+.choices button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--secondary);
+}
+.choices svg {
+  margin-left: auto;
+  color: var(--primary);
+}
+.modes {
+  grid-template-columns: repeat(3, 1fr);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  padding: 4px;
+  border-radius: 8px;
+  gap: 0;
+  margin-top: 24px;
+}
+.modes button {
+  justify-content: center;
+  min-height: 28px;
+  color: var(--sub);
+}
+.modes button[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 2px 5px #0002;
+}
+.showcase .palette:has(+ :popover-open) {
+  color: var(--primary);
+}
+.showcase[data-auth='true'] .picker {
+  inset: 60px max(12px, 50% - 35rem) auto auto;
+  translate: none;
+  max-height: calc(100dvh - 76px);
+}
+@media (max-width: 1023px) {
+  .showcase .picker {
+    inset: auto 16px 68px auto;
+    translate: none;
+    max-height: calc(100dvh - 84px);
+  }
+}
+@media (max-width: 639px) {
+  .showcase .picker {
+    inset: 60px 12px auto auto;
+  }
+}
+@keyframes openPicker {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picker:popover-open {
+    animation: openPicker 180ms ease-out;
+    transform-origin: right center;
   }
 }

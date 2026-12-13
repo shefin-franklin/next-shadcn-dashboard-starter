@@ -1,12 +1,12 @@
 'use client';
 import styles from './showcase.module.css';
 import Link from 'next/link';
+import { ThemePicker, useShowcaseTheme } from './showcase-theme';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   IconBrandGithub,
   IconCommand,
   IconArrowRight,
-  IconPalette,
   IconStar,
   IconCopy,
   IconCheck,
@@ -35,7 +35,7 @@ export function Brand() {
 }
 export function Art() {
   return (
-    <div className={styles.orbit} aria-hidden>
+    <div className={styles.orbit} data-orbit aria-hidden>
       {[
         IconBrandReact,
         IconSlashes,
@@ -107,7 +107,7 @@ function CursorLight() {
   const light = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = light.current!;
-    const orbit = el.parentElement?.querySelector<HTMLElement>(`.${styles.orbit}`);
+    const orbit = el.parentElement?.querySelector<HTMLElement>('[data-orbit]');
     const media = window.matchMedia(
       '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
     );
@@ -140,9 +140,14 @@ function CursorLight() {
 }
 
 export function Showcase({ children, auth = false }: { children: ReactNode; auth?: boolean }) {
-  const [palette, set] = useState('zen');
+  const theme = useShowcaseTheme();
   return (
-    <div className={styles.showcase} data-palette={palette} data-auth={auth}>
+    <div
+      className={theme.dark ? styles.showcase + ' dark' : styles.showcase}
+      data-theme={theme.palette}
+      data-mode={theme.dark ? 'dark' : 'light'}
+      data-auth={auth}
+    >
       {!auth && <CursorLight />}
       <header>
         <div className={styles.wrap}>
@@ -183,14 +188,7 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
         </div>
       </header>
       {children}
-      <button
-        className={styles.palette}
-        title='Switch color palette'
-        aria-label='Switch color palette'
-        onClick={() => set(palette === 'zen' ? 'mint' : palette === 'mint' ? 'violet' : 'zen')}
-      >
-        <IconPalette />
-      </button>
+      <ThemePicker {...theme} />
     </div>
   );
 }
