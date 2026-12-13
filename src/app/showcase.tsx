@@ -1,7 +1,7 @@
 'use client';
 import styles from './showcase.module.css';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   IconBrandGithub,
   IconCommand,
@@ -103,10 +103,40 @@ export function Actions({ final = false }: { final?: boolean }) {
     </div>
   );
 }
+function CursorLight() {
+  const light = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = light.current!;
+    const media = window.matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+    );
+    function move(event: PointerEvent) {
+      if (!media.matches || event.pointerType === 'touch') return;
+      el.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+      el.style.opacity = '1';
+    }
+    function hide() {
+      el.style.opacity = '0';
+    }
+    window.addEventListener('pointermove', move);
+    document.documentElement.addEventListener('pointerleave', hide);
+    window.addEventListener('blur', hide);
+    media.addEventListener('change', hide);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', hide);
+      window.removeEventListener('blur', hide);
+      media.removeEventListener('change', hide);
+    };
+  }, []);
+  return <div ref={light} className={styles.cursorLight} aria-hidden />;
+}
+
 export function Showcase({ children, auth = false }: { children: ReactNode; auth?: boolean }) {
   const [palette, set] = useState('zen');
   return (
     <div className={styles.showcase} data-palette={palette}>
+      {!auth && <CursorLight />}
       <header>
         <div className={styles.wrap}>
           <Brand />

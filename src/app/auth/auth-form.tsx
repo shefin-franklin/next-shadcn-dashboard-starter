@@ -1,12 +1,21 @@
 'use client';
-import styles from '../showcase.module.css';
-import { useState, type SubmitEvent } from 'react';
+import styles from './auth.module.css';
+import { useId, useState, type ComponentProps, type SubmitEvent } from 'react';
 import Link from 'next/link';
-import { IconCommand, IconEye, IconEyeOff, IconArrowRight } from '@tabler/icons-react';
-import { Art, Showcase } from '../showcase';
+import {
+  IconCommand,
+  IconMail,
+  IconLock,
+  IconUser,
+  IconEye,
+  IconEyeOff,
+  IconArrowRight
+} from '@tabler/icons-react';
+import { Backdrop } from './backdrop';
+import { Showcase } from '../showcase';
 const copy = {
-  login: ['Welcome back', 'Sign in to your Shadcn Dashboard.', 'Sign in'],
-  signup: ['Create your account', 'Set up your private dashboard.', 'Create account'],
+  login: ['Welcome back', 'Sign in to continue to your dashboard.', 'Sign in'],
+  signup: ['Create your account', 'Set up your private workspace.', 'Create account'],
   forgot: ['Forgot your password?', 'Enter your email to request a reset link.', 'Send reset link'],
   reset: ['Choose a password', 'Your other sessions will be signed out.', 'Reset password'],
   password: [
@@ -15,8 +24,37 @@ const copy = {
     'Change password'
   ]
 };
+type FieldProps = ComponentProps<'input'> & { label: string; recovery?: boolean };
+function Field({ label, recovery, type = 'text', ...props }: FieldProps) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const secret = type === 'password';
+  const Icon = secret ? IconLock : type === 'email' ? IconMail : IconUser;
+  return (
+    <div className={styles.field}>
+      <div className={styles.row}>
+        <label htmlFor={id}>{label}</label>
+        {recovery && <Link href='/auth/forgot'>Forgot password?</Link>}
+      </div>
+      <div className={styles.control}>
+        <Icon size={17} stroke={1.6} aria-hidden />
+        <input {...props} id={id} required type={secret && visible ? 'text' : type} />
+        {secret && (
+          <button
+            type='button'
+            aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+            aria-controls={id}
+            onClick={() => setVisible(!visible)}
+          >
+            {visible ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function AuthForm({ mode }: { mode: keyof typeof copy }) {
-  const [visible, show] = useState(false);
   const [busy, pending] = useState(false);
   const [error, fail] = useState('');
   const [notice, inform] = useState('');
@@ -66,96 +104,75 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
     }
   }
   const form = (
-    <form className={styles.credentials} onSubmit={submit} aria-busy={busy}>
-      {!change && <IconCommand className={styles.mark} size={40} />}
+    <form className={styles.form} onSubmit={submit} aria-busy={busy}>
+      {!change && (
+        <div className={styles.mark}>
+          <IconCommand size={25} aria-hidden />
+        </div>
+      )}
       <h1>{title}</h1>
       <p>{description}</p>
       {register && (
-        <label>
-          Full name
-          <input
-            name='name'
-            autoComplete='name'
-            required
-            minLength={2}
-            maxLength={50}
-            placeholder='Alex Morgan'
-          />
-        </label>
+        <Field
+          label='Full name'
+          name='name'
+          autoComplete='name'
+          minLength={2}
+          maxLength={50}
+          placeholder='Alex Morgan'
+        />
       )}
       {(register || login || mode === 'forgot') && (
-        <label>
-          Email address
-          <input
-            name='email'
-            type='email'
-            autoComplete='email'
-            required
-            maxLength={254}
-            placeholder='you@example.com'
-          />
-        </label>
+        <Field
+          label='Email address'
+          name='email'
+          type='email'
+          autoComplete='email'
+          maxLength={254}
+          placeholder='you@example.com'
+        />
       )}
       {change && (
-        <label>
-          Current password
-          <input name='current' type='password' autoComplete='current-password' required />
-        </label>
+        <Field
+          label='Current password'
+          name='current'
+          type='password'
+          autoComplete='current-password'
+        />
       )}
       {mode !== 'forgot' && (
-        <>
-          <label>
-            {login || register ? 'Password' : 'New password'}
-            <span className={styles.secret}>
-              <input
-                name='password'
-                type={visible ? 'text' : 'password'}
-                required
-                autoComplete={login ? 'current-password' : 'new-password'}
-                minLength={12}
-                maxLength={128}
-                placeholder={login ? 'Enter your password' : 'At least 12 characters'}
-              />
-              <button
-                type='button'
-                aria-pressed={visible}
-                aria-label={visible ? 'Hide password' : 'Show password'}
-                onClick={() => show(!visible)}
-              >
-                {visible ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-              </button>
-            </span>
-          </label>
-          {!login && (
-            <label>
-              Confirm password
-              <input
-                name='confirm'
-                autoComplete='new-password'
-                required
-                type={visible ? 'text' : 'password'}
-                placeholder='Repeat your password'
-              />
-            </label>
-          )}
-        </>
+        <Field
+          label={login || register ? 'Password' : 'New password'}
+          name='password'
+          type='password'
+          recovery={login}
+          autoComplete={login ? 'current-password' : 'new-password'}
+          minLength={12}
+          maxLength={128}
+          placeholder={login ? 'Enter your password' : 'At least 12 characters'}
+        />
       )}
-      {login && (
-        <Link href='/auth/forgot' className={styles.forgot}>
-          Forgot password?
-        </Link>
+      {!login && mode !== 'forgot' && (
+        <Field
+          label='Confirm password'
+          name='confirm'
+          type='password'
+          autoComplete='new-password'
+          maxLength={128}
+          placeholder='Repeat your password'
+        />
       )}
       {error && <div role='alert'>{error}</div>}
       {notice && <div role='status'>{notice}</div>}
-      <button className={styles.solid} disabled={busy}>
+      <button className={styles.submit} disabled={busy}>
         {busy ? 'Please wait…' : action}
         <IconArrowRight size={17} />
       </button>
       {!change && (
         <p className={styles.switch}>
-          {login ? 'New here? ' : register ? 'Already have an account? ' : ''}
+          {login ? 'Don’t have an account? ' : register ? 'Already have an account? ' : ''}
           <Link href={login ? '/auth/sign-up' : '/auth/sign-in'}>
-            {login ? 'Create account' : 'Sign in'}
+            {login ? 'Sign up' : 'Sign in'}
           </Link>
         </p>
       )}
@@ -164,8 +181,8 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
   if (change) return form;
   return (
     <Showcase auth>
-      <main className={[styles.wrap, styles['auth-shell']].join(' ')}>
-        <Art />
+      <main className={styles.shell}>
+        <Backdrop />
         {form}
       </main>
     </Showcase>

@@ -29,6 +29,7 @@
   background: var(--bg);
   color: var(--ink);
   min-height: 100dvh;
+  isolation: isolate;
   font-family: 'Showcase UI', 'Segoe UI', sans-serif;
   letter-spacing: normal;
   color-scheme: dark;
@@ -142,8 +143,7 @@
 .showcase header :is(.solid, .outline-btn) {
   padding: 7px 10px;
 }
-.showcase .hero,
-.showcase .auth-shell {
+.showcase .hero {
   position: relative;
   isolation: isolate;
   text-align: center;
@@ -151,8 +151,7 @@
 .showcase .hero {
   padding: 7rem 0 4rem;
 }
-.showcase .hero:after,
-.showcase .auth-shell:after {
+.showcase .hero:after {
   content: '';
   position: absolute;
   inset: 40% 0 0;
@@ -495,10 +494,10 @@
     flex-direction: column;
     align-items: center;
   }
-  .showcase:not(:has(.auth-shell)) header .wrap {
+  .showcase header .wrap {
     padding-right: 48px;
   }
-  .showcase:not(:has(.auth-shell)) .palette {
+  .showcase .palette {
     z-index: 11;
     bottom: auto;
     top: 13px;
@@ -531,123 +530,6 @@
     display: none;
   }
 }
-.showcase .auth-shell {
-  min-height: calc(100dvh - 64px);
-  display: grid;
-  place-items: center;
-  padding: clamp(24px, 5vh, 60px) 0;
-}
-.credentials {
-  width: 100%;
-  max-width: 456px;
-  text-align: left;
-  font-size: 14px;
-}
-.showcase .credentials {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: clamp(22px, 4vw, 38px);
-  box-shadow: 0 28px 85px #0003;
-}
-.credentials .mark {
-  padding: 8px;
-  border-radius: 9px;
-  background: var(--accent);
-  color: #222;
-  margin: 0 auto 22px;
-}
-.credentials h1 {
-  font-weight: 500;
-  font-size: 20px;
-}
-.showcase .credentials h1 {
-  font-size: clamp(1.75rem, 5vw, 2.25rem);
-  line-height: 1.11;
-  text-align: center;
-}
-.showcase .credentials p {
-  text-align: center;
-  margin: 9px 0 25px;
-}
-.credentials label {
-  display: block;
-  font-weight: 500;
-  margin: 17px 0 0;
-}
-.credentials input {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-  padding: 11px 12px;
-  border-radius: 8px;
-  background: var(--bg, var(--background));
-  border: 1px solid var(--line, var(--border));
-  font-weight: 400;
-}
-.credentials :focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-.credentials .secret {
-  display: block;
-  position: relative;
-}
-.credentials .secret input {
-  padding-right: 42px;
-}
-.credentials .secret button {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  padding: 0 13px;
-  cursor: pointer;
-}
-.credentials a:hover {
-  text-decoration: underline;
-}
-.credentials .forgot {
-  display: block;
-  text-align: right;
-  margin-top: 12px;
-  font-size: 13px;
-}
-.credentials .solid {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 22px;
-  height: 42px;
-  color: var(--primary-foreground);
-  background: var(--primary);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.credentials button:disabled {
-  opacity: 0.6;
-}
-.showcase .credentials .switch {
-  margin: 22px 0 0;
-}
-.credentials .switch a {
-  color: var(--ink);
-  font-weight: 500;
-}
-.credentials [role] {
-  margin-top: 15px;
-}
-.credentials [role='alert'] {
-  color: #ef7373;
-}
-
-.showcase .credentials .solid {
-  color: #222;
-  background: var(--accent);
-}
-
 .showcase .brand small {
   font-size: 14px;
 }
@@ -695,8 +577,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .showcase .hero h1,
   .showcase .hero p,
-  .showcase .hero .actions,
-  .showcase .credentials {
+  .showcase .hero .actions {
     animation: arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .showcase .hero p {
@@ -961,39 +842,6 @@
 .showcase footer p a {
   text-decoration: underline;
 }
-.showcase .credentials > p:first-of-type {
-  font-size: 16px;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-.showcase .credentials .switch,
-.showcase .credentials .forgot {
-  font-size: 14px;
-}
-.showcase .credentials label {
-  font-weight: 550;
-}
-.showcase .credentials input {
-  border-color: #ffffff24;
-  line-height: 20px;
-}
-.showcase .credentials input:focus {
-  outline: 0;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
-}
-.showcase .credentials .switch a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.showcase .auth-shell:after {
-  inset: 0;
-  background: radial-gradient(
-    ellipse 48% 55% at center,
-    color-mix(in srgb, var(--accent) 12%, transparent),
-    transparent
-  );
-}
 @keyframes borderIn {
   to {
     border-color: var(--line);
@@ -1012,26 +860,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .showcase .credentials > label,
-  .showcase .credentials > .solid,
-  .showcase .credentials > .switch {
-    animation: arrive 0.48s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-  .showcase .credentials > label:nth-of-type(2) {
-    animation-delay: 0.16s;
-  }
-  .showcase .credentials > label:nth-of-type(n + 3) {
-    animation-delay: 0.2s;
-  }
-  .showcase .credentials > .solid,
-  .showcase .credentials > .switch {
-    animation-delay: 0.24s;
-  }
-  .showcase .credentials input {
-    transition:
-      box-shadow 0.2s,
-      border-color 0.2s;
-  }
   .showcase .credit:hover .coffee svg {
     animation: hoverCup 0.65s ease;
   }
@@ -1071,9 +899,6 @@
     width: 46px;
     height: 52px;
   }
-  .showcase .credentials input {
-    font-size: 16px;
-  }
   .showcase .final {
     padding: 32px 14px;
   }
@@ -1102,36 +927,33 @@
   }
 }
 
-@media (max-height: 800px) {
-  .showcase .auth-shell {
-    padding: 18px 0;
-  }
-  .showcase .credentials {
-    padding-block: 24px;
-  }
-  .showcase .credentials .mark {
-    margin-bottom: 14px;
-  }
-  .showcase .credentials > p:first-of-type {
-    margin: 6px 0 16px;
-  }
-  .showcase .credentials label {
-    margin-top: 12px;
-  }
-  .showcase .credentials .switch {
-    margin-top: 14px;
-  }
-  .showcase .credentials .solid {
-    margin-top: 16px;
-  }
+.cursorLight {
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+  top: -340px;
+  left: -340px;
+  width: 680px;
+  height: 680px;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 10%, transparent),
+    transparent 70%
+  );
 }
-@media (max-width: 1023px) {
-  .showcase:has(.auth-shell) .palette {
-    position: static;
-    display: block;
-    margin: 0 auto 18px;
-  }
-  .showcase:has(.auth-shell) .auth-shell {
-    min-height: calc(100dvh - 130px);
+.cursorLight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--accent) 1px, transparent 1.2px) center / 20px 20px;
+  opacity: 0.19;
+  mask-image: radial-gradient(circle, black, transparent 61%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cursorLight {
+    transition:
+      transform 220ms ease-out,
+      opacity 300ms;
   }
 }
