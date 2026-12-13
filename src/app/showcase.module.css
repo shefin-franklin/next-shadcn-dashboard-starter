@@ -1,3 +1,24 @@
+/* Prefer native Windows faces. Selawik preserves Segoe UI metrics elsewhere. */
+@font-face {
+  font-family: 'Showcase UI';
+  src:
+    local('Segoe UI'),
+    local('SegoeUI'),
+    url('/fonts/selawik/selawk.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Showcase UI';
+  src:
+    local('Segoe UI Semibold'),
+    local('SegoeUI-Semibold'),
+    url('/fonts/selawik/selawksb.woff2') format('woff2');
+  font-weight: 500 600;
+  font-display: swap;
+}
+
 .showcase {
   --bg: #141414;
   --panel: #1d1d1d;
@@ -8,9 +29,7 @@
   background: var(--bg);
   color: var(--ink);
   min-height: 100dvh;
-  font-family: var(--font-inter), Arial, sans-serif;
-  /* Match the reference text metrics while preserving the responsive rem scale. */
-  font-size-adjust: 0.52;
+  font-family: 'Showcase UI', 'Segoe UI', sans-serif;
   letter-spacing: normal;
   color-scheme: dark;
 }
@@ -135,7 +154,6 @@
   text-wrap: balance;
 }
 .showcase .hero h1 {
-  font-size-adjust: 0.527;
   max-width: 48rem;
   margin-inline: auto;
   font-size: 3.75rem;
