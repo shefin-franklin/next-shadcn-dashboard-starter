@@ -108,7 +108,7 @@ export default function Page() {
           </h1>
           <p>
             Free and MIT licensed. Built on Next.js 16, shadcn/ui, Tailwind CSS v4, and TypeScript,
-            with an Express API, MongoDB, and email sign-in.
+            with searchable tables, validated forms, and email sign-in backed by Express and MongoDB.
           </p>
           <Actions />
         </div>

@@ -8,7 +8,7 @@
   background: var(--bg);
   color: var(--ink);
   min-height: 100dvh;
-  font-family: var(--font-sans), Arial, sans-serif;
+  font-family: var(--font-inter), Arial, sans-serif;
   letter-spacing: -0.018em;
   color-scheme: dark;
 }
@@ -36,7 +36,7 @@
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
 }
-.showcase :is(header .wrap, footer, .links, .actions, .brand, nav, .solid, .outline-btn, .credit) {
+.showcase :where(header .wrap, footer, .links, .actions, .brand, nav, .solid, .outline-btn, .credit) {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -111,7 +111,7 @@
   text-align: center;
 }
 .showcase .hero {
-  padding: clamp(95px, 8vw, 120px) 0 68px;
+  padding: clamp(96px, 9vw, 116px) 0 64px;
 }
 .showcase .hero:after,
 .showcase .auth-shell:after {
@@ -127,17 +127,17 @@
 }
 .showcase h1,
 .showcase h2 {
-  font-size: clamp(32px, 4vw, 60px);
-  line-height: 1.08;
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  line-height: 1.05;
   letter-spacing: -0.045em;
   font-weight: 650;
 }
 .showcase .hero p {
-  max-width: 660px;
+  max-width: 42rem;
   margin: 26px auto 0;
   font-size: 18px;
   line-height: 1.65;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .showcase .orbit {
   position: absolute;
@@ -223,9 +223,11 @@
   scroll-margin-top: 60px;
 }
 .showcase h2 {
-  font-size: clamp(28px, 3.2vw, 38px);
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
   margin: 16px auto;
-  line-height: 1.16;
+  line-height: 1.11;
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
 .showcase p {
   line-height: 1.65;
@@ -252,6 +254,15 @@
 .showcase .list small {
   display: block;
   margin-bottom: 20px;
+}
+.showcase .list h3 {
+  font-size: 0.875rem;
+}
+.showcase section[id='why'] h3 {
+  font-size: 1.125rem;
+}
+.showcase section small {
+  font-size: 0.75rem;
 }
 .showcase .list {
   gap: 28px 38px;
@@ -358,7 +369,7 @@
     padding: 75px 0;
   }
   .showcase h1 {
-    font-size: 5.7vw;
+    font-size: 5.9vw;
   }
 }
 @media (max-width: 680px) {
@@ -383,7 +394,7 @@
     font-size: 15px;
   }
   .showcase .hero h1 {
-    font-size: 6.75vw;
+    font-size: 6.5vw;
   }
   .showcase section {
     padding: 50px 5%;
@@ -518,17 +529,115 @@
   color: #222;
   background: var(--accent);
 }
-.showcase {
-  font-family: 'Geist Variable', sans-serif;
-}
+
 .showcase .brand small {
   font-size: 14px;
 }
 .showcase .hero h1 {
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
+  font-weight: 700;
 }
 @media (min-width: 951px) and (max-width: 1100px) {
   .showcase .orbit i {
     scale: 0.75;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 -6px;
+    rotate: -1.5deg;
+  }
+  50% {
+    translate: 0 7px;
+    rotate: 1.5deg;
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(6deg) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) rotateX(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase .hero h1,
+  .showcase .hero p,
+  .showcase .hero .actions,
+  .showcase .orbit,
+  .showcase .credentials {
+    animation: arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .showcase .hero p {
+    animation-delay: 100ms;
+  }
+  .showcase .hero .actions {
+    animation-delay: 190ms;
+  }
+  .showcase .orbit {
+    animation-delay: 240ms;
+  }
+  .showcase .preview {
+    transform-origin: center top;
+    animation: unfold 850ms 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .showcase .orbit i {
+    animation: drift 5.5s ease-in-out infinite;
+  }
+  .showcase .orbit i:nth-child(even) {
+    animation-duration: 6.4s;
+    animation-delay: -2s;
+  }
+  .showcase .orbit i:nth-child(3n) {
+    animation-delay: -3.4s;
+  }
+  .showcase .orbit i:nth-child(4n) {
+    animation-delay: -1s;
+  }
+  .showcase article,
+  .showcase .tags span,
+  .showcase .solid,
+  .showcase .outline-btn {
+    transition:
+      transform 200ms ease,
+      border-color 200ms ease,
+      filter 200ms ease;
+  }
+  .showcase .solid svg {
+    transition: transform 200ms ease;
+  }
+  .showcase .solid:hover svg {
+    transform: translateX(3px);
+  }
+  .showcase :is(article, .tags span, .outline-btn):hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  .showcase details[open] p {
+    animation: arrive 240ms ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .showcase section h2,
+    .showcase .grid3 > *,
+    .showcase .tags,
+    .showcase .credit {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 14%;
+    }
   }
 }
