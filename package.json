@@ -1,17 +1,17 @@
 {
-  "name": "next-shadcn-dashboard-starter",
+  "name": "shefin-dashboard",
   "version": "1.0.0",
   "private": true,
   "author": {
-    "name": "Kiran",
-    "url": "https://github.com/Kiranism"
+    "name": "Shefin",
+    "url": "https://github.com/shefin-franklin"
   },
   "scripts": {
-    "dev": "concurrently -k \"node --env-file-if-exists=.env.local server/api.mjs\" \"next dev\"",
-    "api": "node --env-file-if-exists=.env.local server/api.mjs",
-    "test:api": "node --test server/api.test.mjs",
+    "dev": "concurrently -k \"node --env-file-if-exists=.env.local server/src/index.ts --local\" \"next dev\"",
+    "api": "node --env-file-if-exists=.env.local server/src/index.ts --local",
+    "test:api": "npm --prefix server test",
     "build": "next build",
-    "start": "concurrently -k \"NODE_ENV=production node --env-file-if-exists=.env.local server/api.mjs\" \"next start\"",
+    "start": "concurrently -k \"NODE_ENV=production node --env-file-if-exists=.env.local server/src/index.ts --local\" \"next start\"",
     "cleanup": "node scripts/cleanup.js",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint && bun run lint:deprecated",

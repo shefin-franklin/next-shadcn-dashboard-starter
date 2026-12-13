@@ -1,23 +1,23 @@
-<h1 align="center">Admin Dashboard Template with Next.js &amp; Shadcn UI</h1>
+<h1 align="center">Shefin Dashboard</h1>
 
 <div align="center">Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript</div>
 
 <div align="center">
-  <a href="https://dub.sh/shadcn-dashboard"><strong>View Demo</strong></a>
+  <a href="https://next-shadcn-dashboard-starter-tan.vercel.app"><strong>View Demo</strong></a>
 </div>
 
 <br />
 
 <div align="center">
-  <img src="/public/shadcn-dashboard.png" alt="Shadcn Dashboard Cover" style="max-width: 100%; border-radius: 8px;" />
+  <img src="/public/shadcn-dashboard.png" alt="Shefin Dashboard Cover" style="max-width: 100%; border-radius: 8px;" />
 </div>
 
 <br />
 
 <p align="center">
-  <a href="https://github.com/Kiranism/next-shadcn-dashboard-starter/stargazers"><img src="https://img.shields.io/github/stars/Kiranism/next-shadcn-dashboard-starter?style=social" alt="GitHub stars" /></a>
-  <a href="https://github.com/Kiranism/next-shadcn-dashboard-starter/network/members"><img src="https://img.shields.io/github/forks/Kiranism/next-shadcn-dashboard-starter?style=social" alt="Forks" /></a>
-  <a href="https://github.com/Kiranism/next-shadcn-dashboard-starter/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Kiranism/next-shadcn-dashboard-starter" alt="MIT License" /></a>
+  <a href="https://github.com/shefin-franklin/next-shadcn-dashboard-starter/stargazers"><img src="https://img.shields.io/github/stars/shefin-franklin/next-shadcn-dashboard-starter?style=social" alt="GitHub stars" /></a>
+  <a href="https://github.com/shefin-franklin/next-shadcn-dashboard-starter/network/members"><img src="https://img.shields.io/github/forks/shefin-franklin/next-shadcn-dashboard-starter?style=social" alt="Forks" /></a>
+  <a href="https://github.com/shefin-franklin/next-shadcn-dashboard-starter/blob/main/LICENSE"><img src="https://img.shields.io/github/license/shefin-franklin/next-shadcn-dashboard-starter" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-black" alt="Next.js" />
 </p>
 
@@ -83,18 +83,18 @@ A few things you can build with it:
 
 | Page                                                                                                                                                                  | Notes                                                                                                                                                                                |
 | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Dashboard Overview](https://shadcn-dashboard.kiranism.dev/dashboard)                                                                                                 | Cards and Recharts graphs. Parallel routes give each section its own loading and error state.                                                                                       |
-| [Product List (Table)](https://shadcn-dashboard.kiranism.dev/dashboard/product)                                                                                       | TanStack Table plus React Query (server prefetch, client cache) with nuqs URL state for search, filter, and pagination. `shallow: true` keeps interactions on the client.           |
-| [Create Product Form](https://shadcn-dashboard.kiranism.dev/dashboard/product/new)                                                                                    | TanStack Form and Zod with `useMutation` for create and update. Cache is invalidated on success.                                                                                    |
-| [Users (Table)](https://shadcn-dashboard.kiranism.dev/dashboard/users)                                                                                                | Same setup as Products: React Query with nuqs, server prefetch, and client-side pagination and filtering.                                                                           |
-| [React Query Demo](https://shadcn-dashboard.kiranism.dev/dashboard/react-query)                                                                                       | A Pokemon API example showing the server prefetch, `HydrationBoundary`, and `useSuspenseQuery` pattern with client-side cache. |
-| [Kanban Board](https://shadcn-dashboard.kiranism.dev/dashboard/kanban)                                                                                                | Drag-and-drop task board built with dnd-kit and Zustand. Column sorting, priority badges, assignees, and due dates. |
-| [Chat](https://shadcn-dashboard.kiranism.dev/dashboard/chat)                                                                                                          | Messaging UI with a conversation list, message bubbles, quick replies, attachments, and an auto-reply demo. Multi-panel layout that works on mobile. |
-| [AI Chat](https://shadcn-dashboard.kiranism.dev/dashboard/ai-chat)                                                                                                    | Scripted AI chat that streams a predefined conversation through the real `useChat` lifecycle — no model, API route, or key. Built with the shadcn chat components (MessageScroller, Bubble, Marker). |
-| [Notifications](https://shadcn-dashboard.kiranism.dev/dashboard/notifications)                                                                                        | Notification center with a header badge, popover preview, and a full page with All / Unread / Read tabs. Includes mark-as-read and mark-all-as-read. |
-| [Settings](https://shadcn-dashboard.kiranism.dev/dashboard/settings)                                                                                                  | Settings with Profile, Account, Appearance and Notifications pages. Built on the form system with async username check, live theme and mode cards, and a danger zone with typed confirmation. |
-| [Error & Empty States](https://shadcn-dashboard.kiranism.dev/dashboard/elements/states)                                                                               | 404 (inside the dashboard and site-wide), error page with retry and error ID, 403, maintenance, and empty states, all built on shadcn’s Empty component. |
-| [Not Found](https://shadcn-dashboard.kiranism.dev/dashboard/notfound)                                                                                                 | A root-level not-found page.                                                                                                                                                        |
+| [Dashboard Overview](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard)                                                                                                 | Cards and Recharts graphs. Parallel routes give each section its own loading and error state.                                                                                       |
+| [Product List (Table)](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/product)                                                                                       | TanStack Table plus React Query (server prefetch, client cache) with nuqs URL state for search, filter, and pagination. `shallow: true` keeps interactions on the client.           |
+| [Create Product Form](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/product/new)                                                                                    | TanStack Form and Zod with `useMutation` for create and update. Cache is invalidated on success.                                                                                    |
+| [Users (Table)](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/users)                                                                                                | Same setup as Products: React Query with nuqs, server prefetch, and client-side pagination and filtering.                                                                           |
+| [React Query Demo](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/react-query)                                                                                       | A Pokemon API example showing the server prefetch, `HydrationBoundary`, and `useSuspenseQuery` pattern with client-side cache. |
+| [Kanban Board](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/kanban)                                                                                                | Drag-and-drop task board built with dnd-kit and Zustand. Column sorting, priority badges, assignees, and due dates. |
+| [Chat](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/chat)                                                                                                          | Messaging UI with a conversation list, message bubbles, quick replies, attachments, and an auto-reply demo. Multi-panel layout that works on mobile. |
+| [AI Chat](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/ai-chat)                                                                                                    | Scripted AI chat that streams a predefined conversation through the real `useChat` lifecycle — no model, API route, or key. Built with the shadcn chat components (MessageScroller, Bubble, Marker). |
+| [Notifications](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/notifications)                                                                                        | Notification center with a header badge, popover preview, and a full page with All / Unread / Read tabs. Includes mark-as-read and mark-all-as-read. |
+| [Settings](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/settings)                                                                                                  | Settings with Profile, Account, Appearance and Notifications pages. Built on the form system with async username check, live theme and mode cards, and a danger zone with typed confirmation. |
+| [Error & Empty States](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/elements/states)                                                                               | 404 (inside the dashboard and site-wide), error page with retry and error ID, 403, maintenance, and empty states, all built on shadcn’s Empty component. |
+| [Not Found](https://next-shadcn-dashboard-starter-tan.vercel.app/dashboard/notfound)                                                                                                 | A root-level not-found page.                                                                                                                                                        |
 | [Global Error](https://sentry.io/for/nextjs/?utm_source=github&utm_medium=paid-community&utm_campaign=general-fy26q2-nextjs&utm_content=github-banner-project-tryfree) | A shared error page wired to Sentry for logging, reports, and session replay. |
 
 ## Folder Structure
@@ -153,6 +153,7 @@ git clone https://github.com/shefin-franklin/next-shadcn-dashboard-starter.git
 
 - Use Node 22, Bun and Docker Compose.
 - `bun install --frozen-lockfile`
+- `npm --prefix server ci` for the separate TypeScript API on Node 24
 - `docker compose up -d --wait` starts local MongoDB. Skip this if you configure your own MONGODB_URI in .env.local.
 - `bun run dev`
 

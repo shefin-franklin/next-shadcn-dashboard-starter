@@ -53,3 +53,4 @@ next-env.d.ts
 !server/package-lock.json
 !server/.env.example
 /server/node_modules/
+/server/dist/

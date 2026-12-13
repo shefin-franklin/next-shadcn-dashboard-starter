@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { IconCommand, IconEye, IconEyeOff } from '@tabler/icons-react';
 import { Showcase } from '../showcase';
 const copy = {
-  login: ['Welcome back', 'Sign in to Shadcn Dashboard.', 'Sign in'],
-  signup: ['Create your account', 'Get started with Shadcn Dashboard.', 'Create account'],
+  login: ['Welcome back', 'Sign in to Shefin Dashboard.', 'Sign in'],
+  signup: ['Create your account', 'Get started with Shefin Dashboard.', 'Create account'],
   forgot: ['Forgot your password?', 'Enter your email to request a reset link.', 'Send reset link'],
   reset: ['Choose a password', 'Your other sessions will be signed out.', 'Reset password'],
   password: [

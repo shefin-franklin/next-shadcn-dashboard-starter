@@ -1,19 +1,27 @@
 {
-  "name": "dashboard-api",
+  "name": "shefin-api",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.14"
+    "node": ">=22.18"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env index.mjs",
-    "test": "node --test api.test.mjs"
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "test": "npm run build && node --test api.test.mjs",
+    "build": "tsc"
   },
   "dependencies": {
+    "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "jose": "^6.3.1",
     "mongodb": "^7.10.0",
-    "cookie-parser": "^1.4.7",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "typescript": "5.9"
   }
 }

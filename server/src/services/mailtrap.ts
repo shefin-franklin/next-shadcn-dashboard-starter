@@ -6,7 +6,7 @@ export function mailtrapConfig({
   MAIL_FROM: from,
   MAILTRAP_INBOX_ID: inbox,
   APP_ORIGIN: origin
-}) {
+}: NodeJS.ProcessEnv) {
   if (
     !token ||
     !sender.safeParse(from).success ||
@@ -27,11 +27,11 @@ export function mailtrapConfig({
   };
 }
 
-export function resetMessage(origin, code) {
+export function resetMessage(origin: string, code: string) {
   const link = new URL('/auth/reset', origin);
   link.hash = code;
   const url = link.href;
-  const subject = 'Reset your Shadcn Dashboard password';
+  const subject = 'Reset your Shefin Dashboard password';
   return {
     subject,
     text: [
@@ -52,7 +52,7 @@ export function resetMessage(origin, code) {
 <tr><td align="center" style="padding:44px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;table-layout:fixed">
 <tr><td align="center" style="padding-bottom:26px;font-size:18px;font-weight:bold;letter-spacing:-.5px;color:#e8e4dc">
-<span style="display:inline-block;background:#d2cfc3;color:#222222;border-radius:8px;line-height:36px;width:36px;font-size:21px;vertical-align:middle">⌘</span>&nbsp; Shadcn Dashboard
+<span style="display:inline-block;background:#d2cfc3;color:#222222;border-radius:8px;line-height:36px;width:36px;font-size:21px;vertical-align:middle">⌘</span>&nbsp; Shefin Dashboard
 </td></tr>
 <tr><td bgcolor="#1d1d1d" align="center" style="padding:38px 7%;border:1px solid #313131;border-radius:20px">
 <h1 style="font-size:28px;line-height:34px;letter-spacing:-1px;margin:0 0 14px;color:#e8e4dc">Reset your password</h1>
@@ -69,14 +69,19 @@ export function resetMessage(origin, code) {
   };
 }
 
-export async function sendReset(config, email, code, send = fetch) {
+export async function sendReset(
+  config: NonNullable<ReturnType<typeof mailtrapConfig>>,
+  email: string,
+  code: string,
+  send = fetch
+) {
   const response = await send(config.url, {
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(10000),
     headers: { Authorization: 'Bearer ' + config.token, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: { email: config.from, name: 'Shadcn Dashboard' },
+      from: { email: config.from, name: 'Shefin Dashboard' },
       to: [{ email }],
       category: 'Password recovery',
       ...resetMessage(config.origin, code)

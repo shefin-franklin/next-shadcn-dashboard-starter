@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { mailtrapConfig, sendReset } from './mailtrap.mjs';
+import { mailtrapConfig, sendReset } from './dist/services/mailtrap.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -22,7 +22,7 @@ test('accounts, private records, preferences and session revocation', async (t) 
   const origin = 'http://localhost:3000';
   const api = spawn(
     process.execPath,
-    ['--import', mock, fileURLToPath(new URL('./index.mjs', import.meta.url))],
+    ['--import', mock, fileURLToPath(new URL('./dist/index.js', import.meta.url))],
     {
       env: {
         ...process.env,
@@ -71,6 +71,8 @@ test('accounts, private records, preferences and session revocation', async (t) 
   await request('auth/login', 'POST', { ...one, password: randomUUID() }, '', 401);
   const other = await request('auth/signup', 'POST', { ...one, email: 'other@example.org' });
   const session = await request('auth/login', 'POST', one);
+  assert.equal(session.cookie.split('.').length, 3);
+  await request('auth/me', 'GET', undefined, session.cookie + 'x', 401);
   for (const [resource, data, field] of [
     [
       'products',
@@ -93,6 +95,8 @@ test('accounts, private records, preferences and session revocation', async (t) 
     const result = await request(resource, 'POST', data, alice.cookie, 201);
     const id = result.body[resource.slice(0, -1)].id;
     const path = resource + '/' + id;
+    assert.equal((await request('overview', 'GET', undefined, alice.cookie)).body[resource], 1);
+    assert.equal((await request('overview', 'GET', undefined, other.cookie)).body[resource], 0);
     const list = await request(resource + '?search=blu&limit=1', 'GET', undefined, session.cookie);
     assert.equal(list.body[resource][0].id, id);
     assert.equal(

@@ -4,7 +4,7 @@ export default function PrivacyPolicy() {
   return (
     <LegalPage title={metadata.title}>
       <p>
-        This policy explains how Shadcn Dashboard handles information when you visit the site,
+        This policy explains how Shefin Dashboard handles information when you visit the site,
         create an account or use your dashboard.
       </p>
       <h2>Account and workspace information</h2>

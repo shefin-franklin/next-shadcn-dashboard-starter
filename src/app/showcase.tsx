@@ -25,13 +25,11 @@ import {
 import { repo } from './repository';
 export function Brand() {
   return (
-    <Link className={styles.brand} href='/' aria-label='Shadcn Dashboard home'>
+    <Link className={styles.brand} href='/' aria-label='Shefin Dashboard home'>
       <b>
         <IconCommand size={20} />
       </b>
-      <span>
-        Shadcn Dashboard <small>by Kiranism</small>
-      </span>
+      <span>Shefin Dashboard</span>
     </Link>
   );
 }
@@ -144,12 +142,12 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
                   size: 'sm',
                   className: styles.github
                 })}
-                href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
+                href='https://github.com/shefin-franklin/next-shadcn-dashboard-starter'
               >
                 <IconBrandGithub size={16} /> <span className={styles.githubLabel}>GitHub</span>
                 <span className={styles.stars}>
                   <IconStar size={16} />
-                  7.4K
+                  Star
                 </span>
               </a>
               <Link

@@ -187,7 +187,7 @@ export function DashboardPreview({ host }: { host: string }) {
               <div className={styles.brand}>
                 <IconStack2 size={32} />
                 <div>
-                  Kiranism<small>Pro plan</small>
+                  Shefin<small>Pro plan</small>
                 </div>
                 <IconSelector size={15} />
               </div>

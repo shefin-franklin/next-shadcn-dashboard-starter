@@ -5,7 +5,7 @@ export default function Terms() {
   return (
     <LegalPage title={metadata.title}>
       <p>
-        These terms apply when you create an account, sign in or use this hosted version of Shadcn
+        These terms apply when you create an account, sign in or use this hosted version of Shefin
         Dashboard. Please read the <Link href='/privacy-policy'>Privacy Policy</Link> before you
         continue.
       </p>

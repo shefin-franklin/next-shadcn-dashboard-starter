@@ -2,7 +2,7 @@
 # Stage 1: Install dependencies
 # ============================================
 
-ARG NODE_VERSION=22-slim
+ARG NODE_VERSION=24-slim
 
 FROM node:${NODE_VERSION} AS dependencies
 
@@ -63,8 +63,9 @@ COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
 COPY --from=builder /app/server ./server
+RUN npm --prefix server ci --omit=dev
 COPY --from=dependencies /app/node_modules ./node_modules
 
 USER node
 EXPOSE 3000
-CMD ["node", "node_modules/.bin/concurrently", "-k", "node server/api.mjs", "node server.js"]
+CMD ["node", "node_modules/.bin/concurrently", "-k", "node server/src/index.ts --local", "node server.js"]

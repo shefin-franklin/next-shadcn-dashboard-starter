@@ -244,17 +244,14 @@ export default async function Page() {
             <CloneCommand />
             <Actions final />
           </div>
-          <a className={styles.credit} href='https://buymeacoffee.com/kiranism'>
+          <a className={styles.credit} href={repo}>
             <span className={styles.coffee}>
               <IconCup size={76} />
             </span>
             <div>
-              <h3>Saved you a few days of setup?</h3>
-              <p>
-                One developer maintains the original template and keeps it free. A coffee helps keep
-                the upgrades coming.
-              </p>
-              <u>buymeacoffee.com/kiranism ↗</u>
+              <h3>Explore Shefin Dashboard</h3>
+              <p>Browse the TypeScript API and dashboard source on GitHub.</p>
+              <u>View source ↗</u>
             </div>
           </a>
         </section>
@@ -263,8 +260,8 @@ export default async function Page() {
         <Brand />
         <p>
           Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS,
-          and TypeScript. MIT licensed. Original template by{' '}
-          <a href='https://github.com/Kiranism'>Kiranism</a>.
+          and TypeScript. MIT licensed. Maintained by{' '}
+          <a href='https://github.com/shefin-franklin'>Shefin</a>.
         </p>
         <nav>
           <a href={repo}>GitHub</a>
