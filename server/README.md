@@ -21,7 +21,9 @@ The server directory is a standalone Node.js service. The browser uses the Next.
 | MAIL_FROM | Bare sender address on a verified domain |
 | MAILTRAP_INBOX_ID | Optional numeric inbox ID for sandbox delivery with a compatible token |
 
-For a manual Render Web Service use Node 24, root directory `server`, build `npm ci --include=dev && npm run build && npm prune --omit=dev`, start `npm start`, health path `/health` and NODE_ENV=production. Render assigns PORT automatically. With a standalone copy of this directory use the repository root instead.
+For a manual Render Web Service use Node 24, root directory `server`, build `npm run build && npm prune --omit=dev`, start `npm start`, health path `/health` and NODE_ENV=production. Render assigns PORT automatically. With a standalone copy of this directory use the repository root instead.
+
+The build script installs the locked backend dependencies including TypeScript and type declarations even when NODE_ENV is production. Use `npm run compile` for repeat local builds with dependencies already installed.
 
 ## Local checks
 

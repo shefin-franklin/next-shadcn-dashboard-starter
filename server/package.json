@@ -7,8 +7,9 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env dist/index.js",
-    "test": "npm run build && node --test api.test.mjs",
-    "build": "tsc"
+    "test": "npm run compile && node --test api.test.mjs",
+    "build": "npm ci --include=dev && npm run compile",
+    "compile": "tsc"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
