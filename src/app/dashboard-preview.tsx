@@ -5,10 +5,19 @@ import Link from 'next/link';
 import {
   IconBox,
   IconBell,
-  IconChartBar,
+  IconLayoutDashboard,
   IconCode,
   IconClipboardText,
-  IconCommand,
+  IconStack2,
+  IconSelector,
+  IconChevronDown,
+  IconFolder,
+  IconIcons,
+  IconAlertTriangle,
+  IconBrandGithub,
+  IconCircleHalf2,
+  IconSearch,
+  IconX,
   IconLayoutKanban,
   IconLayoutSidebar,
   IconMessage,
@@ -17,7 +26,8 @@ import {
   IconSparkles,
   IconUsers
 } from '@tabler/icons-react';
-import { useThemeConfig } from '@/components/themes/active-theme';
+import { useShowcaseTheme } from './showcase-theme';
+import { repo } from './repository';
 import { THEMES } from '@/components/themes/theme.config';
 import { AreaGraph } from '@/features/overview/components/area-graph';
 import { OverviewSummary } from '@/features/overview/components/overview-summary';
@@ -28,20 +38,89 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import styles from './dashboard-preview.module.css';
 
 const destinations = [
-  [IconChartBar, 'Dashboard', 'overview'],
+  [IconLayoutDashboard, 'Dashboard', 'overview'],
+  [IconFolder, 'Workspaces', 'settings/account'],
   [IconBox, 'Product', 'product'],
   [IconUsers, 'Users', 'users'],
   [IconLayoutKanban, 'Kanban', 'kanban'],
   [IconMessage, 'Chat', 'chat'],
-  [IconSparkles, 'AI Chat', 'ai-chat'],
-  [IconClipboardText, 'Forms', 'forms/basic'],
+  [IconSparkles, 'AI Chat', 'ai-chat']
+] as const;
+const forms = [
+  ['Basic Form', 'forms/basic'],
+  ['Multi-Step Form', 'forms/multi-step'],
+  ['Sheet & Dialog', 'forms/sheet-form'],
+  ['Advanced Patterns', 'forms/advanced']
+] as const;
+const elements = [
   [IconCode, 'React Query', 'react-query'],
-  [IconBell, 'Notifications', 'notifications'],
+  [IconIcons, 'Icons', 'elements/icons'],
+  [IconAlertTriangle, 'Error & Empty States', 'elements/states'],
   [IconSettings, 'Settings', 'settings']
 ] as const;
 
+function PreviewSearch() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        dialog.current?.showModal();
+      }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+  const pages = [
+    ...[...destinations, ...elements].map(([, label, path]) => [label, path]),
+    ...forms,
+    ['Notifications', 'notifications']
+  ];
+  const results = pages.filter(([label]) =>
+    label.toLowerCase().includes(query.trim().toLowerCase())
+  );
+  return (
+    <>
+      <button className={styles.search} onClick={() => dialog.current?.showModal()}>
+        <IconSearch size={16} />
+        Search...<kbd>⌘K</kbd>
+      </button>
+      <dialog
+        ref={dialog}
+        className={styles.results}
+        aria-label='Search dashboard'
+        onClose={() => setQuery('')}
+      >
+        <div>
+          <input
+            type='search'
+            aria-label='Search pages'
+            placeholder='Search pages...'
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button aria-label='Close search' onClick={() => dialog.current?.close()}>
+            <IconX size={18} />
+          </button>
+        </div>
+        {results.length ? (
+          results.map(([label, path]) => (
+            <Link key={path} href={'/dashboard/' + path}>
+              {label}
+            </Link>
+          ))
+        ) : (
+          <p>No matching pages</p>
+        )}
+      </dialog>
+    </>
+  );
+}
+
 export function DashboardPreview({ host }: { host: string }) {
-  const { activeTheme } = useThemeConfig();
+  const { palette: activeTheme, choose, dark } = useShowcaseTheme();
+  const [collapsed, setCollapsed] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const charts = useRef<HTMLDivElement>(null);
@@ -80,19 +159,52 @@ export function DashboardPreview({ host }: { host: string }) {
     >
       <div className={styles.frame}>
         <div className={styles.browser}>
-          <span aria-hidden>● ● ●</span>
+          <span aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
           <Link href='/dashboard/overview'>
             <span>{host}/dashboard/overview</span>
           </Link>
         </div>
         <div className={styles.viewport}>
-          <div className={styles.window}>
-            <aside className={styles.sidebar}>
+          <div className={styles.window} data-collapsed={collapsed}>
+            <aside className={styles.sidebar} hidden={collapsed}>
               <div className={styles.brand}>
-                <IconCommand size={32} /> Shadcn Dashboard
+                <IconStack2 size={32} />
+                <div>
+                  Kiranism<small>Pro plan</small>
+                </div>
+                <IconSelector size={15} />
               </div>
               <div className={styles.caption}>Overview</div>
               {destinations.map(([Icon, label, path]) => (
+                <Link
+                  key={path}
+                  aria-current={path === 'overview' ? 'page' : undefined}
+                  href={'/dashboard/' + path}
+                >
+                  <Icon size={16} />
+                  {label}
+                </Link>
+              ))}
+              <div className={styles.caption}>Elements</div>
+              <details open>
+                <summary>
+                  <IconClipboardText size={16} />
+                  Forms
+                  <IconChevronDown size={16} />
+                </summary>
+                <div>
+                  {forms.map(([label, path]) => (
+                    <Link key={path} href={'/dashboard/' + path}>
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+              {elements.map(([Icon, label, path]) => (
                 <Link key={path} href={'/dashboard/' + path}>
                   <Icon size={16} />
                   {label}
@@ -101,11 +213,38 @@ export function DashboardPreview({ host }: { host: string }) {
             </aside>
             <div className={styles.canvas}>
               <div className={styles.toolbar}>
-                <IconLayoutSidebar size={16} /> Dashboard <span>/</span> Overview
-                <span className={styles.theme}>
+                <button
+                  aria-label='Toggle preview sidebar'
+                  aria-expanded={!collapsed}
+                  onClick={() => setCollapsed(!collapsed)}
+                >
+                  <IconLayoutSidebar size={16} />
+                </button>
+                <span>Dashboard</span>
+                <span>/</span>Overview
+                <PreviewSearch />
+                <a href={repo} aria-label='GitHub repository'>
+                  <IconBrandGithub size={16} />
+                </a>
+                <button
+                  aria-label='Toggle color mode'
+                  onClick={(e) => choose(e, { mode: dark ? 'Light' : 'Dark' })}
+                >
+                  <IconCircleHalf2 size={16} />
+                </button>
+                <button className={styles.theme} popoverTarget='theme-picker'>
                   <IconPalette size={16} />
                   {THEMES.find((t) => t.value === activeTheme)?.name}
-                </span>
+                  <IconSelector size={14} />
+                </button>
+                <Link
+                  className={styles.bell}
+                  href='/dashboard/notifications'
+                  aria-label='Notifications, 3 in preview'
+                >
+                  <IconBell size={16} />
+                  <b>3</b>
+                </Link>
               </div>
               <div className={styles.body}>
                 <div className={styles.welcome}>Welcome back</div>

@@ -239,7 +239,7 @@
   border-radius: calc(var(--radius) * 2);
 }
 .showcase h3,
-.showcase summary {
+.showcase section summary {
   font-size: 16px;
   font-weight: 500;
   margin-bottom: 8px;
@@ -286,27 +286,27 @@
   padding: 4px 11px;
   font-size: 12px;
 }
-.showcase details {
+.showcase section details {
   width: min(736px, 100%);
   margin: auto;
   border-bottom: 1px solid var(--line);
   text-align: left;
   padding: 16px 0;
 }
-.showcase summary {
+.showcase section summary {
   cursor: pointer;
   list-style: none;
   margin: 0;
 }
-.showcase summary:after {
+.showcase section summary:after {
   content: '⌄';
   float: right;
   color: var(--sub);
 }
-.showcase details[open] summary:after {
+.showcase section details[open] summary:after {
   transform: rotate(180deg);
 }
-.showcase details p {
+.showcase section details p {
   margin-top: 14px;
 }
 .showcase .final {
@@ -530,7 +530,7 @@
     transform: translateY(-3px);
     border-color: color-mix(in srgb, var(--primary) 28%, transparent);
   }
-  .showcase details[open] p {
+  .showcase section details[open] p {
     animation: arrive 240ms ease-out;
   }
   @supports (animation-timeline: view()) {
@@ -741,7 +741,7 @@
   @supports (animation-timeline: view()) {
     .showcase section h2 + p,
     .showcase .terminal,
-    .showcase details {
+    .showcase section details {
       animation: arrive linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 12%;
