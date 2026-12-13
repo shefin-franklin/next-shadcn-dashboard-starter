@@ -22,7 +22,9 @@ import {
   IconLayoutSidebar,
   IconMessage,
   IconPalette,
-  IconSettings,
+  IconCrown,
+  IconUserCircle,
+  IconArrowRight,
   IconSparkles,
   IconUsers
 } from '@tabler/icons-react';
@@ -55,8 +57,7 @@ const forms = [
 const elements = [
   [IconCode, 'React Query', 'react-query'],
   [IconIcons, 'Icons', 'elements/icons'],
-  [IconAlertTriangle, 'Error & Empty States', 'elements/states'],
-  [IconSettings, 'Settings', 'settings']
+  [IconAlertTriangle, 'Error & Empty States', 'elements/states']
 ] as const;
 
 function PreviewSearch() {
@@ -75,6 +76,8 @@ function PreviewSearch() {
   const pages = [
     ...[...destinations, ...elements].map(([, label, path]) => [label, path]),
     ...forms,
+    ['Settings', 'settings'],
+    ['Profile', 'settings/profile'],
     ['Notifications', 'notifications']
   ];
   const results = pages.filter(([label]) =>
@@ -121,6 +124,7 @@ function PreviewSearch() {
 export function DashboardPreview({ host }: { host: string }) {
   const { palette: activeTheme, choose, dark } = useShowcaseTheme();
   const [collapsed, setCollapsed] = useState(false);
+  const sales = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const charts = useRef<HTMLDivElement>(null);
@@ -157,6 +161,15 @@ export function DashboardPreview({ host }: { host: string }) {
       aria-label='Dashboard preview'
       role='region'
     >
+      <dialog ref={sales} className={styles.salesDialog} aria-label='Recent sales'>
+        <div className='mb-4 flex items-center justify-between'>
+          <strong>Recent sales</strong>
+          <button aria-label='Close sales' onClick={() => sales.current?.close()}>
+            <IconX size={18} />
+          </button>
+        </div>
+        <SalesList />
+      </dialog>
       <div className={styles.frame}>
         <div className={styles.browser}>
           <span aria-hidden>
@@ -210,6 +223,28 @@ export function DashboardPreview({ host }: { host: string }) {
                   {label}
                 </Link>
               ))}
+              <details className={styles.pro}>
+                <summary>
+                  <IconCrown size={16} />
+                  Pro
+                  <IconChevronDown size={16} />
+                </summary>
+                <div>
+                  <Link href='/dashboard/ai-chat'>AI Chat</Link>
+                </div>
+              </details>
+              <details open>
+                <summary>
+                  <IconUserCircle size={16} />
+                  Account
+                  <IconChevronDown size={16} />
+                </summary>
+                <div>
+                  <Link href='/dashboard/settings/profile'>Profile</Link>
+                  <Link href='/dashboard/notifications'>Notifications</Link>
+                  <Link href='/dashboard/settings'>Settings</Link>
+                </div>
+              </details>
             </aside>
             <div className={styles.canvas}>
               <div className={styles.toolbar}>
@@ -258,7 +293,15 @@ export function DashboardPreview({ host }: { host: string }) {
                         <PieGraph />
                         <Card>
                           <CardHeader>
-                            <CardTitle>Recent sales</CardTitle>
+                            <CardTitle className='flex items-center justify-between'>
+                              Recent sales
+                              <button
+                                className={styles.viewAll}
+                                onClick={() => sales.current?.showModal()}
+                              >
+                                View all <IconArrowRight size={14} />
+                              </button>
+                            </CardTitle>
                             <CardDescription>265 sales this month</CardDescription>
                           </CardHeader>
                           <CardContent>

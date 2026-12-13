@@ -6,12 +6,12 @@
 .stage::before {
   content: '';
   position: absolute;
-  inset: -42% -12px -14%;
+  inset: -42% -12px 0;
   z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 49% 32% at 50% 32%,
+      ellipse 49% 35% at 50% 35%,
       color-mix(in srgb, var(--primary) 19%, transparent),
       transparent
     ),
@@ -28,9 +28,9 @@
   background: var(--sidebar);
   mask-image: linear-gradient(
     black 60%,
-    rgb(0 0 0 / 93%) 69%,
-    rgb(0 0 0 / 50%) 82%,
-    rgb(0 0 0 / 8%) 95%,
+    rgb(0 0 0 / 85%) 68%,
+    rgb(0 0 0 / 48%) 81%,
+    rgb(0 0 0 / 7%) 95%,
     transparent
   );
   height: 640px;
@@ -374,4 +374,36 @@
 }
 .results a:hover {
   background: var(--accent);
+}
+
+.pro {
+  margin-top: 22px;
+}
+.viewAll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.viewAll:hover {
+  text-decoration: underline;
+}
+.salesDialog {
+  margin: auto;
+  width: min(430px, 92vw);
+  max-height: 80dvh;
+  overflow: auto;
+  padding: 22px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.salesDialog::backdrop {
+  background: #0008;
+}
+.frame:has(.sidebar :focus-visible) {
+  mask-image: none;
 }
