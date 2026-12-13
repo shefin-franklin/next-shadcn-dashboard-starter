@@ -34,9 +34,10 @@
   z-index: 10;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
 }
-.showcase :where(header .wrap, footer, .links, .actions, .brand, nav, .solid, .outline-btn, .credit) {
+.showcase
+  :where(header .wrap, footer, .links, .actions, .brand, nav, .solid, .outline-btn, .credit) {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -88,7 +89,7 @@
 .showcase .outline-btn {
   justify-content: center;
   gap: 7px;
-  padding: 9px 13px;
+  padding: 8px 10px;
   border-radius: 7px;
   cursor: pointer;
   line-height: 1.25;
@@ -111,7 +112,7 @@
   text-align: center;
 }
 .showcase .hero {
-  padding: clamp(96px, 9vw, 116px) 0 64px;
+  padding: clamp(96px, 9vw, 114px) 0 64px;
 }
 .showcase .hero:after,
 .showcase .auth-shell:after {
@@ -127,16 +128,16 @@
 }
 .showcase h1,
 .showcase h2 {
-  font-size: clamp(2rem, 5vw, 3.75rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 5vw, 3.65625rem);
+  line-height: 1.075;
   letter-spacing: -0.045em;
   font-weight: 650;
 }
 .showcase .hero p {
   max-width: 42rem;
-  margin: 26px auto 0;
-  font-size: 18px;
-  line-height: 1.65;
+  margin: 24px auto 0;
+  font-size: 17.5px;
+  line-height: 1.67;
   text-wrap: pretty;
 }
 .showcase .orbit {
@@ -158,42 +159,42 @@
   transform: rotate(-7deg);
 }
 .showcase .orbit i:nth-child(1) {
-  left: 15%;
-  top: 2%;
+  left: 15.6%;
+  top: 4%;
   color: #47d7ef;
 }
 .showcase .orbit i:nth-child(2) {
-  right: 17%;
-  top: 2%;
+  right: 16.4%;
+  top: 4%;
 }
 .showcase .orbit i:nth-child(3) {
-  left: -1%;
-  top: 29%;
+  left: 0;
+  top: 31%;
   color: white;
 }
 .showcase .orbit i:nth-child(4) {
-  right: 2%;
-  top: 29%;
+  right: 1.4%;
+  top: 31%;
   color: #4594e9;
 }
 .showcase .orbit i:nth-child(5) {
-  left: 6%;
-  top: 62%;
+  left: 7.2%;
+  top: 63%;
   color: #38bef8;
 }
 .showcase .orbit i:nth-child(6) {
-  right: 9%;
-  top: 62%;
+  right: 8.5%;
+  top: 63%;
   color: #77c492;
 }
 .showcase .orbit i:nth-child(7) {
-  left: 19%;
-  bottom: 10%;
+  left: 19.8%;
+  bottom: 8%;
   color: #3888dd;
 }
 .showcase .orbit i:nth-child(8) {
-  right: 21%;
-  bottom: 10%;
+  right: 20.5%;
+  bottom: 8%;
 }
 .showcase .preview {
   border-radius: 16px;
@@ -217,7 +218,7 @@
   border-radius: 7px;
 }
 .showcase section {
-  padding: 84px 0;
+  padding: 80px 0;
   text-align: center;
   border-bottom: 1px solid var(--line);
   scroll-margin-top: 60px;
@@ -286,19 +287,19 @@
   width: min(760px, 90%);
 }
 .showcase .tags span,
-.showcase .final code {
+.showcase .clone {
   border: 1px solid var(--line);
   color: var(--sub);
   border-radius: 6px;
   padding: 4px 11px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .showcase details {
   width: min(740px, 90%);
   margin: auto;
   border-bottom: 1px solid var(--line);
   text-align: left;
-  padding: 18px 0;
+  padding: 16px 0;
 }
 .showcase summary {
   cursor: pointer;
@@ -317,11 +318,15 @@
   margin-top: 14px;
 }
 .showcase .final {
-  padding: 52px 16px;
+  padding: 64px 16px;
   border-radius: 16px;
 }
-.showcase .final code {
-  display: inline-block;
+.showcase .clone {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  cursor: pointer;
   overflow-wrap: anywhere;
   background: #ffffff0a;
   padding: 12px;
@@ -332,7 +337,8 @@
   text-align: left;
   width: min(620px, 90%);
   border: 1px solid var(--line);
-  padding: 32px;
+  padding: 0 32px 0 0;
+  overflow: hidden;
   border-radius: 16px;
 }
 .showcase .credit svg {
@@ -341,7 +347,7 @@
 .showcase .palette {
   position: fixed;
   right: 18px;
-  top: 48%;
+  top: calc(50% - 22px);
   z-index: 9;
   padding: 11px;
   background: var(--bg);
@@ -418,11 +424,11 @@
   min-height: calc(100dvh - 64px);
   display: grid;
   place-items: center;
-  padding: 60px 0;
+  padding: clamp(24px, 5vh, 60px) 0;
 }
 .credentials {
   width: 100%;
-  max-width: 440px;
+  max-width: 456px;
   text-align: left;
   font-size: 14px;
 }
@@ -445,7 +451,9 @@
   font-size: 20px;
 }
 .showcase .credentials h1 {
-  font-size: 30px;
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.035em;
+  line-height: 1.11;
   text-align: center;
 }
 .showcase .credentials p {
@@ -535,7 +543,7 @@
 }
 .showcase .hero h1 {
   letter-spacing: -0.045em;
-  font-weight: 700;
+  font-weight: 670;
 }
 @media (min-width: 951px) and (max-width: 1100px) {
   .showcase .orbit i {
@@ -556,11 +564,11 @@
 @keyframes drift {
   0%,
   100% {
-    translate: 0 -6px;
+    translate: -5px -11px;
     rotate: -1.5deg;
   }
   50% {
-    translate: 0 7px;
+    translate: 6px 12px;
     rotate: 1.5deg;
   }
 }
@@ -639,5 +647,385 @@
       animation-timeline: view();
       animation-range: cover 0% cover 14%;
     }
+  }
+}
+
+.showcase .stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 7px;
+  border-left: 1px solid var(--line);
+}
+.stars svg {
+  color: #ffbf00;
+}
+.showcase header .outline-btn {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.showcase .orbit strong {
+  background: #3178c6;
+  color: white;
+  font-size: 21px;
+  line-height: 38px;
+  text-align: right;
+  padding-right: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 2px;
+  letter-spacing: -0.06em;
+}
+.orbit i:nth-child(3) svg {
+  background: black;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+.showcase .orbit i:nth-child(6) svg {
+  background: white;
+  color: #141414;
+  border-radius: 12px;
+  width: 26px;
+  height: 32px;
+  padding: 2px;
+}
+.showcase .orbit i:nth-child(3),
+.showcase .orbit i:nth-child(6),
+.showcase .orbit i:nth-child(7) {
+  transform: rotate(-7deg);
+}
+.showcase .orbit i:nth-child(4),
+.showcase .orbit i:nth-child(8) {
+  transform: rotate(7deg);
+}
+.showcase .preview {
+  mask-image: linear-gradient(black 60%, transparent 100%);
+  max-height: min(58vw, 660px);
+}
+.showcase .preview div {
+  height: 40px;
+  font-size: 12px;
+  position: relative;
+}
+.showcase .preview span {
+  position: absolute;
+  left: 16px;
+  color: #414141;
+}
+.showcase .preview code {
+  font: inherit;
+  padding: 3px 14px;
+}
+.showcase .grid3 article svg {
+  width: 20px;
+  height: 20px;
+}
+.showcase .grid3 p {
+  line-height: 1.625;
+}
+.showcase .list h3 {
+  margin-bottom: 4px;
+}
+.showcase section:first-of-type {
+  border: 0;
+  padding-bottom: 0;
+}
+.showcase section:first-of-type + section {
+  padding-top: 80px;
+}
+.showcase section:not([id='why']) .wrap:not(.quick) > p {
+  max-width: 400px;
+  margin-inline: auto;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.showcase section[id='faq'] {
+  border: none;
+  padding-bottom: 0;
+}
+.showcase section[id='faq'] h2 {
+  margin: 0 auto 40px;
+}
+.showcase section[id='faq'] + section {
+  padding-top: 80px;
+}
+.showcase .final h2 {
+  margin-top: 0;
+}
+.showcase .clone {
+  margin-top: 24px;
+  color: var(--ink);
+  font-size: 14px;
+  padding: 9px 15px;
+  border: 0;
+}
+.showcase .clone svg {
+  flex-shrink: 0;
+  color: var(--sub);
+}
+.showcase .terminal {
+  background: #09090b;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  color: #a2a9b5;
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+}
+.terminal b {
+  color: white;
+  font-weight: 500;
+}
+.terminal div:nth-child(3),
+.terminal div:nth-child(4) {
+  color: #00daa0;
+}
+.quick ul {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 32px;
+}
+.quick li:before {
+  content: '✓';
+  color: var(--sub);
+  padding-right: 10px;
+}
+.showcase .coffee {
+  width: 30%;
+  height: 200px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+}
+.coffee:before {
+  position: absolute;
+  content: 'coffee    coffee    coffee    coffee    coffee    coffee    coffee    coffee    coffee';
+  font: italic 28px/1.8 cursive;
+  transform: rotate(-24deg);
+  opacity: 0.52;
+  mask-image: linear-gradient(90deg, black, transparent);
+  z-index: -1;
+}
+.showcase .coffee svg {
+  color: #111;
+  background: #ffdc00;
+  border-radius: 5px;
+  padding: 6px;
+}
+.showcase .credit u {
+  display: block;
+  margin-top: 12px;
+  color: var(--sub);
+  text-underline-offset: 4px;
+}
+.showcase footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  height: auto;
+  padding: 40px 0;
+  align-items: center;
+}
+.showcase footer p {
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.showcase footer nav {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.showcase footer p a {
+  text-decoration: underline;
+}
+.showcase .credentials > p:first-of-type {
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.showcase .credentials .switch,
+.showcase .credentials .forgot {
+  font-size: 14px;
+}
+.showcase .credentials label {
+  font-weight: 550;
+}
+.showcase .credentials input {
+  border-color: #ffffff24;
+  line-height: 20px;
+}
+.showcase .credentials input:focus {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.showcase .credentials .switch a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.showcase .auth-shell:after {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 48% 55% at center,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent
+  );
+}
+@keyframes borderIn {
+  to {
+    border-color: var(--line);
+  }
+}
+@keyframes hoverCup {
+  50% {
+    transform: rotate(-8deg) translateY(-4px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .showcase header {
+    animation: borderIn linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 56px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase .credentials > label,
+  .showcase .credentials > .solid,
+  .showcase .credentials > .switch {
+    animation: arrive 0.48s 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .showcase .credentials > label:nth-of-type(2) {
+    animation-delay: 0.16s;
+  }
+  .showcase .credentials > label:nth-of-type(n + 3) {
+    animation-delay: 0.2s;
+  }
+  .showcase .credentials > .solid,
+  .showcase .credentials > .switch {
+    animation-delay: 0.24s;
+  }
+  .showcase .credentials input {
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  .showcase .credit:hover .coffee svg {
+    animation: hoverCup 0.65s ease;
+  }
+  .showcase .orbit i {
+    animation-name: drift;
+    animation-duration: 6s;
+  }
+  .showcase .orbit i:nth-child(odd) {
+    animation-delay: -1.3s;
+  }
+  @supports (animation-timeline: view()) {
+    .showcase section h2 + p,
+    .showcase .terminal,
+    .showcase details {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 12%;
+    }
+  }
+}
+@media (max-width: 680px) {
+  .showcase .preview {
+    max-height: 65vw;
+  }
+  .showcase footer {
+    grid-template-columns: 1fr;
+  }
+  .showcase footer p {
+    text-align: left;
+  }
+  .showcase footer nav {
+    gap: 12px 16px;
+  }
+  .showcase .credit {
+    width: 100%;
+    padding: 20px;
+    gap: 14px;
+  }
+  .showcase .coffee {
+    width: 46px;
+    height: auto;
+  }
+  .coffee:before {
+    display: none;
+  }
+  .showcase .coffee svg {
+    width: 46px;
+    height: 52px;
+  }
+  .showcase .credentials input {
+    font-size: 16px;
+  }
+  .showcase .final {
+    padding: 32px 14px;
+  }
+  .showcase .final .actions {
+    flex-wrap: wrap;
+  }
+  .showcase .quick {
+    gap: 18px;
+  }
+  .showcase .terminal {
+    font-size: 13px;
+  }
+  .showcase .hero h1 {
+    font-size: 6.7vw;
+  }
+  .showcase .clone {
+    text-align: left;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .showcase header .solid {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .showcase .brand {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 800px) {
+  .showcase .auth-shell {
+    padding: 18px 0;
+  }
+  .showcase .credentials {
+    padding-block: 24px;
+  }
+  .showcase .credentials .mark {
+    margin-bottom: 14px;
+  }
+  .showcase .credentials > p:first-of-type {
+    margin: 6px 0 16px;
+  }
+  .showcase .credentials label {
+    margin-top: 12px;
+  }
+  .showcase .credentials .switch {
+    margin-top: 14px;
+  }
+  .showcase .credentials .solid {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 950px) {
+  .showcase:has(.auth-shell) .palette {
+    position: static;
+    display: block;
+    margin: 0 auto 18px;
+  }
+  .showcase:has(.auth-shell) .auth-shell {
+    min-height: calc(100dvh - 130px);
   }
 }

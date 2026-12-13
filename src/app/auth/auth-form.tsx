@@ -66,7 +66,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
     }
   }
   const form = (
-    <form className={styles.credentials} onSubmit={submit}>
+    <form className={styles.credentials} onSubmit={submit} aria-busy={busy}>
       {!change && <IconCommand className={styles.mark} size={40} />}
       <h1>{title}</h1>
       <p>{description}</p>
@@ -118,6 +118,7 @@ export function AuthForm({ mode }: { mode: keyof typeof copy }) {
               />
               <button
                 type='button'
+                aria-pressed={visible}
                 aria-label={visible ? 'Hide password' : 'Show password'}
                 onClick={() => show(!visible)}
               >

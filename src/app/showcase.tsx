@@ -7,13 +7,16 @@ import {
   IconCommand,
   IconArrowRight,
   IconPalette,
+  IconStar,
+  IconCopy,
+  IconCheck,
   IconBrandReact,
   IconBrandNextjs,
   IconBrandTypescript,
   IconBrandTailwind,
-  IconBrandMongodb,
-  IconBrandNodejs,
-  IconBrandDocker,
+  IconBeach,
+  IconUserCircle,
+  IconDiamond,
   IconSlashes
 } from '@tabler/icons-react';
 
@@ -37,18 +40,55 @@ export function Art() {
         IconBrandNextjs,
         IconBrandTypescript,
         IconBrandTailwind,
-        IconBrandMongodb,
-        IconBrandDocker,
-        IconBrandNodejs
+        IconBeach,
+        IconDiamond,
+        IconUserCircle
       ].map((Icon, i) => (
         <i key={i}>
-          <Icon size={38} stroke={1.65} />
+          {i === 3 ? <strong>TS</strong> : <Icon size={36} stroke={i === 1 ? 2.5 : 1.5} />}
         </i>
       ))}
     </div>
   );
 }
-export function Actions() {
+export function CloneCommand() {
+  const [copied, setCopied] = useState(false);
+  const command = 'git clone ' + repo + '.git';
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt('Copy this command', command);
+    }
+  }
+  return (
+    <button
+      type='button'
+      className={styles.clone}
+      onClick={copy}
+      aria-label={copied ? 'Copied' : 'Copy clone command'}
+    >
+      <code>{command}</code>
+      {copied ? <IconCheck size={17} /> : <IconCopy size={17} />}
+    </button>
+  );
+}
+export function Actions({ final = false }: { final?: boolean }) {
+  if (final)
+    return (
+      <div className={styles.actions}>
+        <a className={styles.solid} href={repo}>
+          <IconBrandGithub size={17} />
+          View on GitHub
+        </a>
+        <Link className={styles['outline-btn']} href='/dashboard/overview'>
+          Live demo <IconArrowRight size={17} />
+        </Link>
+      </div>
+    );
+
   return (
     <div className={styles.actions}>
       <Link className={styles.solid} href='/dashboard/overview'>
@@ -80,12 +120,20 @@ export function Showcase({ children, auth = false }: { children: ReactNode; auth
               <Link href='/'>← Home</Link>
             ) : (
               <>
-                <a className={styles['outline-btn']} href={repo}>
-                  <IconBrandGithub size={17} /> GitHub
+                <a
+                  className={styles['outline-btn']}
+                  href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
+                  title='Original template · star count from reference screenshot'
+                >
+                  <IconBrandGithub size={16} /> GitHub{' '}
+                  <span className={styles.stars}>
+                    <IconStar size={16} />
+                    7.4K
+                  </span>
                 </a>
                 <Link href='/auth/sign-in'>Sign in</Link>
-                <Link className={styles.solid} href='/auth/sign-up'>
-                  Sign up <IconArrowRight size={17} />
+                <Link className={styles.solid} href='/dashboard/overview'>
+                  Live demo <IconArrowRight size={17} />
                 </Link>
               </>
             )}

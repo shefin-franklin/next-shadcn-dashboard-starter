@@ -9,14 +9,14 @@ import {
   IconLock,
   IconLayoutDashboard,
   IconPalette,
-  IconCoffee
+  IconCup
 } from '@tabler/icons-react';
-import { Showcase, Actions, Brand, Art } from './showcase';
+import { Showcase, Actions, Brand, Art, CloneCommand } from './showcase';
 const features = [
   [
     IconAdjustmentsHorizontal,
     'Data tables that really filter',
-    'Search your catalog, sort by price and filter by category. Share the resulting view with a link.'
+    'Server prefetch, client-side React Query cache, and URL-synced search, filtering, sorting and pagination via nuqs. Share any view with a link.'
   ],
   [
     IconClipboardText,
@@ -77,6 +77,30 @@ const reasons = [
 ];
 const faq = [
   [
+    'Is it production ready?',
+    'Before deploying, connect a private MongoDB database, configure HTTPS and set up Mailtrap for password recovery.'
+  ],
+  [
+    'How do I reset my password?',
+    'Choose Forgot password on the sign-in page. The email contains a one-time link that expires after 15 minutes.'
+  ],
+  [
+    'Does it support Next.js 16, React 19, and Tailwind CSS v4?',
+    'Yes. The dashboard uses the App Router, React 19 and Tailwind CSS v4 with shadcn/ui.'
+  ],
+  [
+    'Can I use npm instead of Bun?',
+    'Yes. Bun is the default package manager and its lockfile pins the dependency versions.'
+  ],
+  [
+    'What data fetching pattern does it use?',
+    'Next.js fetches initial records on the server. TanStack Query keeps the browser cache in sync after edits.'
+  ],
+  [
+    'How do I deploy it?',
+    'Run Next.js and Express together behind HTTPS. The deployment guide in the repository lists all required environment variables.'
+  ],
+  [
     'How do I open the live demo?',
     'Create a free account or sign in. You’ll get a private dashboard with an empty catalog and directory.'
   ],
@@ -107,8 +131,9 @@ export default function Page() {
             every feature actually works
           </h1>
           <p>
-            Free and MIT licensed. Built on Next.js 16, shadcn/ui, Tailwind CSS v4, and TypeScript,
-            with searchable tables, validated forms, and email sign-in backed by Express and MongoDB.
+            Free and MIT licensed. Built on Next.js 16, shadcn/ui with Base UI, Tailwind CSS v4, and
+            TypeScript, with searchable tables, validated forms, and email sign-in backed by Express
+            and MongoDB.
           </p>
           <Actions />
         </div>
@@ -136,7 +161,10 @@ export default function Page() {
               <br />
               app needs, already wired
             </h2>
-            <p>Explore the components, forms and data behind the dashboard.</p>
+            <p>
+              Each feature includes the components and data flow you need to build it into your own
+              app.
+            </p>
             <div className={styles.grid3}>
               {features.map(([Icon, title, copy]) => (
                 <article key={title}>
@@ -151,8 +179,11 @@ export default function Page() {
         <section>
           <div className={styles.wrap}>
             <small>src/app/dashboard</small>
-            <h2>Fifteen pages out of the box</h2>
-            <p>Explore the dashboard one feature at a time.</p>
+            <h2>Fifteen working pages out of the box</h2>
+            <p>
+              Explore the tables, forms and account settings in the live demo. Your changes stay in
+              your dashboard.
+            </p>
             <div className={[styles.grid3, styles.list].join(' ')}>
               {pages.map(([title, copy]) => (
                 <div key={title}>
@@ -186,10 +217,26 @@ export default function Page() {
           <div className={[styles.wrap, styles.quick].join(' ')}>
             <div>
               <small>package.json</small>
-              <h2>Start with one command</h2>
-              <p>After installing dependencies, run the web app and API together.</p>
+              <h2>Start locally with one command</h2>
+              <p>
+                After installing dependencies and starting MongoDB, run the dashboard and Express
+                API together. One development command starts both services.
+              </p>
+              <ul>
+                <li>React pages with live updates</li>
+                <li>Express API on a private port</li>
+                <li>Local MongoDB storage through Docker Compose</li>
+              </ul>
             </div>
-            <pre>$ bun run dev</pre>
+            <div className={styles.terminal}>
+              <div>
+                $ <b>bun run dev</b>
+              </div>
+              <div>Starting Next.js and Express…</div>
+              <div>✓ Dashboard API ready</div>
+              <div>✓ Next.js ready</div>
+              <div>Open localhost:3000 to sign in.</div>
+            </div>
           </div>
         </section>
         <section>
@@ -214,24 +261,43 @@ export default function Page() {
         </section>
         <section>
           <div className={[styles.wrap, styles.final].join(' ')}>
-            <h2>Make the dashboard yours</h2>
-            <code>git clone {repo}.git</code>
-            <Actions />
+            <h2>Clone it, strip what you don’t need, ship</h2>
+            <p>
+              Free and MIT licensed. Your next SaaS dashboard, internal tool, or admin panel starts
+              from working code.
+            </p>
+            <CloneCommand />
+            <Actions final />
           </div>
           <a className={styles.credit} href='https://buymeacoffee.com/kiranism'>
-            <IconCoffee size={48} />
+            <span className={styles.coffee}>
+              <IconCup size={76} />
+            </span>
             <div>
               <h3>Saved you a few days of setup?</h3>
-              <p>Support Kiranism, the original template creator. ↗</p>
+              <p>
+                One developer maintains the original template and keeps it free. A coffee helps keep
+                the upgrades coming.
+              </p>
+              <u>buymeacoffee.com/kiranism ↗</u>
             </div>
           </a>
         </section>
       </main>
       <footer className={styles.wrap}>
         <Brand />
+        <p>
+          Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS,
+          and TypeScript. MIT licensed. Original template by{' '}
+          <a href='https://github.com/Kiranism'>Kiranism</a>.
+        </p>
         <nav>
           <a href={repo}>GitHub</a>
           <a href={repo + '/tree/main/docs'}>Docs</a>
+          <a href={repo + '/releases'}>Releases</a>
+          <a href={repo + '/blob/main/docs/deployment.md'}>Deployment</a>
+          <a href={repo + '/issues'}>Issues</a>
+          <a href='#faq'>FAQ</a>
           <a href={repo + '/blob/main/LICENSE'}>MIT License</a>
           <Link href='/auth/sign-up'>Create account</Link>
         </nav>
